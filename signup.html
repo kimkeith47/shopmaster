@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>Register Your Shop | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main class="app-container">
+    <section class="page active">
+      <div class="card">
+
+        <h1>SHOPMASTER</h1>
+        <h2>Register Your Shop</h2>
+        <p>Create your shop account. You will become its first administrator.</p>
+
+        <form id="shopSignupForm">
+
+          <h3>Owner Information</h3>
+
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="Enter your full name" required>
+
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Choose a username" required>
+
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="Enter your email" required>
+
+          <label for="phone">Contact Number</label>
+          <input type="tel" id="phone" placeholder="Enter your phone number" required>
+
+          <label for="gender">Gender</label>
+          <select id="gender" required>
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="prefer_not_to_say">Prefer not to say</option>
+          </select>
+
+          <div class="divider"></div>
+
+          <h3>Shop Information</h3>
+
+          <label for="shopName">Shop Name</label>
+          <input type="text" id="shopName" placeholder="Enter your shop name" required>
+
+          <label for="category">Business Category</label>
+          <select id="category" required>
+            <option value="">Select category</option>
+            <option value="retail">Retail Shop</option>
+            <option value="supermarket">Supermarket</option>
+            <option value="wholesale">Wholesale</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing and Fashion</option>
+            <option value="pharmacy">Pharmacy</option>
+            <option value="hardware">Hardware</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="shopPhone">Shop Contact Number</label>
+          <input type="tel" id="shopPhone" placeholder="Shop phone number" required>
+
+          <label for="shopEmail">Shop Email (Optional)</label>
+          <input type="email" id="shopEmail" placeholder="Shop email address">
+
+          <label for="shopAddress">Shop Address</label>
+          <input type="text" id="shopAddress" placeholder="Enter shop location" required>
+
+          <div class="divider"></div>
+
+          <h3>Account Security</h3>
+
+          <label for="password">Create Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password"
+              placeholder="Create a password"
+              autocomplete="new-password" required minlength="8">
+            <button type="button" class="password-toggle"
+              onclick="togglePassword('password', this)">Show</button>
+          </div>
+
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="confirmPassword"
+              placeholder="Confirm your password"
+              autocomplete="new-password" required minlength="8">
+            <button type="button" class="password-toggle"
+              onclick="togglePassword('confirmPassword', this)">Show</button>
+          </div>
+
+          <button type="submit" class="btn">
+            Register My Shop
+          </button>
+
+        </form>
+
+        <div class="divider"></div>
+
+        <button type="button" class="btn btn-outline" id="googleSignup">
+          Continue with Google
+        </button>
+
+        <button type="button" class="btn btn-outline" id="phoneSignup">
+          Register with Phone Number
+        </button>
+
+        <p>
+          Already registered?
+          <a href="admin-login.html">Admin Login</a>
+        </p>
+
+        <p><a href="index.html">Back to Home</a></p>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function togglePassword(inputId, button) {
+      const input = document.getElementById(inputId);
+
+      if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+      } else {
+        input.type = "password";
+        button.textContent = "Show";
+      }
+    }
+
+    document.getElementById("shopSignupForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+          alert("Your passwords do not match.");
+          return;
+        }
+
+        alert("Registration will be activated after Appwrite integration.");
+      });
+  </script>
+</body>
+</html>
