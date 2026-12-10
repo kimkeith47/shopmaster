@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
+
   <title>Employee Login | ShopMaster</title>
 
   <link rel="stylesheet" href="css/style.css">
@@ -12,18 +13,23 @@
 
 <body>
 
-  <main class="app-container">
+  <main class="auth-container">
 
-    <section class="page active">
+    <section class="auth-card">
 
-      <div class="card">
+      <div class="auth-logo">
+        SHOP<span>MASTER</span>
+      </div>
 
-        <h1>SHOPMASTER</h1>
-        <h2>Employee Login</h2>
+      <h1 class="auth-title">Employee Login</h1>
 
-        <p>Sign in to access your workplace.</p>
+      <p class="auth-subtitle">
+        Sign in to access your workplace.
+      </p>
 
-        <form id="employeeLoginForm">
+      <form id="employeeLoginForm">
+
+        <div class="form-group">
 
           <label for="employeeIdentity">
             Email or Username
@@ -32,10 +38,15 @@
           <input
             type="text"
             id="employeeIdentity"
+            class="form-control"
             placeholder="Enter email or username"
             autocomplete="username"
             required
           >
+
+        </div>
+
+        <div class="form-group">
 
           <label for="employeePassword">
             Password
@@ -46,6 +57,7 @@
             <input
               type="password"
               id="employeePassword"
+              class="form-control"
               placeholder="Enter your password"
               autocomplete="current-password"
               required
@@ -55,14 +67,39 @@
               type="button"
               class="password-toggle"
               onclick="togglePassword('employeePassword', this)"
+              aria-label="Show password"
+              title="Show password"
             >
-              Show
+
+              <svg
+                class="eye-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+
             </button>
 
           </div>
 
+        </div>
+
+        <div class="checkbox-group">
+
           <label>
-            <input type="checkbox" id="rememberEmployee">
+            <input
+              type="checkbox"
+              id="rememberEmployee"
+            >
             Remember me
           </label>
 
@@ -70,13 +107,21 @@
             Forgot password?
           </a>
 
-          <button type="submit" class="btn">
-            Login as Employee
-          </button>
+        </div>
 
-        </form>
+        <button
+          type="submit"
+          class="btn"
+          id="employeeLoginButton"
+        >
+          Login as Employee
+        </button>
 
-        <div class="divider"></div>
+      </form>
+
+      <div class="divider">OR</div>
+
+      <div class="auth-links">
 
         <p>
           Are you a shop administrator?
@@ -94,17 +139,72 @@
   </main>
 
   <script>
+
+    /* =====================================
+       PASSWORD VISIBILITY
+    ===================================== */
+
     function togglePassword(inputId, button) {
+
       const input = document.getElementById(inputId);
 
-      if (input.type === "password") {
-        input.type = "text";
-        button.textContent = "Hide";
-      } else {
-        input.type = "password";
-        button.textContent = "Show";
-      }
+      const showing = input.type === "password";
+
+      input.type = showing ? "text" : "password";
+
+      button.innerHTML = showing
+        ? `
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+            <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.1 3.8"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/>
+          </svg>
+        `
+        : `
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        `;
+
+      button.setAttribute(
+        "aria-label",
+        showing ? "Hide password" : "Show password"
+      );
+
+      button.setAttribute(
+        "title",
+        showing ? "Hide password" : "Show password"
+      );
+
     }
+
+    /* =====================================
+       EMPLOYEE LOGIN
+       APPWRITE INTEGRATION WILL BE ADDED
+       ===================================== */
+
   </script>
 
 </body>
