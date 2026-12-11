@@ -1,11 +1,13 @@
 
 export default async ({ req, res, log }) => {
-  res.header("Access-Control-Allow-Origin", "https://kimkeith47.github.io");
-  res.header("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type");
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "https://kimkeith47.github.io",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  };
 
   if (req.method === "OPTIONS") {
-    return res.empty();
+    return res.empty(204, corsHeaders);
   }
 
   if (req.method === "GET") {
@@ -13,14 +15,14 @@ export default async ({ req, res, log }) => {
       success: true,
       service: "ShopMaster Registration",
       status: "ready"
-    });
+    }, 200, corsHeaders);
   }
 
   if (req.method !== "POST") {
     return res.json({
       success: false,
       message: "Method not allowed"
-    }, 405);
+    }, 405, corsHeaders);
   }
 
   log("ShopMaster registration endpoint reached.");
@@ -28,5 +30,5 @@ export default async ({ req, res, log }) => {
   return res.json({
     success: false,
     message: "Registration is not configured yet."
-  }, 501);
+  }, 501, corsHeaders);
 };
