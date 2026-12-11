@@ -26,30 +26,25 @@
   // SHOPMASTER CONFIGURATION
   window.ShopMasterAppwrite = {
 
-    // SERVICES
     client,
     account,
     databases,
     functions,
 
-    // APPWRITE HELPERS
     ID: Appwrite.ID,
     Query: Appwrite.Query,
     Permission: Appwrite.Permission,
     Role: Appwrite.Role,
 
-    // DATABASE ID
     databaseId: "6b1afb670019b078e161",
 
-    // APPWRITE FUNCTION IDs
     functionIds: {
       registration: "6b1bb960002e0c6c1cf7"
     },
 
-    // COLLECTIONS
     collections: {
       shops: "6b1afcf100098fa60cd0",
-      members: "6b1b0276001d966453e3,
+      members: "6b1b0276001d966453e3",
       employeeActivity: "6b1b056f002c3dc25316",
       products: "6b1b0a110011adcd213d",
       stockUnits: "6b1b0c6f001305fcc245",
