@@ -50,6 +50,7 @@ export default async ({ req, res, log, error }) => {
 
   if (!apiKey) {
     error("Registration API key is missing.");
+
     return res.json({
       success: false,
       message: "Registration service is not configured."
@@ -58,6 +59,7 @@ export default async ({ req, res, log, error }) => {
 
   let userId = null;
   let shopId = null;
+  let stage = "Starting registration";
 
   const client = new Client()
     .setEndpoint("https://fra.cloud.appwrite.io/v1")
@@ -115,6 +117,22 @@ export default async ({ req, res, log, error }) => {
     }
 
     if (
+      typeof fullName !== "string" ||
+      typeof username !== "string" ||
+      typeof email !== "string" ||
+      typeof phone !== "string" ||
+      typeof shopName !== "string" ||
+      typeof category !== "string" ||
+      typeof address !== "string" ||
+      typeof currency !== "string"
+    ) {
+      return res.json({
+        success: false,
+        message: "Invalid registration field format."
+      }, 400, headers);
+    }
+
+    if (
       fullName.length > 225 ||
       username.length > 100 ||
       email.length > 225 ||
@@ -143,11 +161,14 @@ export default async ({ req, res, log, error }) => {
     if (!/^[a-z0-9_.-]{3,100}$/.test(cleanUsername)) {
       return res.json({
         success: false,
-        message: "Username must be 3-100 characters and contain only letters, numbers, dots, underscores or hyphens."
+        message: "Invalid username format."
       }, 400, headers);
     }
 
-    // 1. CREATE OWNER ACCOUNT
+    // STEP 1: CREATE OWNER ACCOUNT
+
+    stage = "STEP 1: Creating Appwrite owner account";
+    log(stage);
 
     const user = await users.create({
       userId: ID.unique(),
@@ -158,9 +179,12 @@ export default async ({ req, res, log, error }) => {
 
     userId = user.$id;
 
-    log("ShopMaster owner account created.");
+    log("STEP 1 SUCCESS: Owner account created.");
 
-    // 2. CREATE SHOP
+    // STEP 2: CREATE SHOP DOCUMENT
+
+    stage = "STEP 2: Creating shop document";
+    log(stage);
 
     const shop = await databases.createDocument({
       databaseId: DATABASE_ID,
@@ -187,9 +211,12 @@ export default async ({ req, res, log, error }) => {
 
     shopId = shop.$id;
 
-    log("Shop record created.");
+    log("STEP 2 SUCCESS: Shop document created.");
 
-    // 3. CREATE OWNER MEMBERSHIP
+    // STEP 3: CREATE OWNER MEMBERSHIP
+
+    stage = "STEP 3: Creating owner membership";
+    log(stage);
 
     await databases.createDocument({
       databaseId: DATABASE_ID,
@@ -203,7 +230,7 @@ export default async ({ req, res, log, error }) => {
         username: cleanUsername,
         email: cleanEmail,
         phone: phone.trim(),
-        gender: gender || "",
+        gender: typeof gender === "string" ? gender : "",
         role: "owner",
         status: "active",
         permissions: "owner"
@@ -214,9 +241,9 @@ export default async ({ req, res, log, error }) => {
       ]
     });
 
-    log("Owner membership created.");
+    log("STEP 3 SUCCESS: Owner membership created.");
 
-    // 4. RETURN SUCCESS
+    // REGISTRATION COMPLETE
 
     return res.json({
       success: true,
@@ -227,9 +254,17 @@ export default async ({ req, res, log, error }) => {
 
   } catch (err) {
 
-    error("Registration failed: " + err.message);
+    error("FAILED AT: " + stage);
+    error("ERROR NAME: " + (err.name || "Unknown"));
+    error("ERROR MESSAGE: " + (err.message || "Unknown error"));
 
-    // ROLLBACK PARTIALLY CREATED RECORDS
+    if (err.cause) {
+      error("ERROR CAUSE: " + (
+        err.cause.message || String(err.cause)
+      ));
+    }
+
+    // ROLLBACK SHOP IF CREATED
 
     if (shopId) {
       try {
@@ -238,16 +273,24 @@ export default async ({ req, res, log, error }) => {
           collectionId: COLLECTIONS.shops,
           documentId: shopId
         });
+
+        log("Shop rollback completed.");
+
       } catch (rollbackError) {
         error("Shop rollback failed: " + rollbackError.message);
       }
     }
+
+    // ROLLBACK USER IF CREATED
 
     if (userId) {
       try {
         await users.delete({
           userId: userId
         });
+
+        log("User rollback completed.");
+
       } catch (rollbackError) {
         error("User rollback failed: " + rollbackError.message);
       }
@@ -255,7 +298,9 @@ export default async ({ req, res, log, error }) => {
 
     return res.json({
       success: false,
-      message: "Registration could not be completed. Please check your details and try again."
-    }, 400, headers);
+      message: "Registration failed.",
+      failedAt: stage,
+      error: err.message || "Unknown error"
+    }, 500, headers);
   }
 };
