@@ -18,7 +18,8 @@
     .setProject("6b1af8c1001d3a774a33");
 
   const account = new Appwrite.Account(client);
-  const databases = new Appwrite.Databases(client);
+const databases = new Appwrite.Databases(client);
+const functions = new Appwrite.Functions(client);
 
   window.ShopMasterAppwrite = {
     client,
