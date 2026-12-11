@@ -285,97 +285,133 @@
 
   <script>
 
-    /* =====================================
-       PASSWORD VISIBILITY
-    ===================================== */
+    
+/* =====================================
+   PASSWORD VISIBILITY
+===================================== */
 
-    function togglePassword(inputId, button) {
+function togglePassword(inputId, button) {
+  const input = document.getElementById(inputId);
+  const showing = input.type === "password";
 
-      const input = document.getElementById(inputId);
+  input.type = showing ? "text" : "password";
 
-      const showing = input.type === "password";
+  button.setAttribute(
+    "aria-label",
+    showing ? "Hide password" : "Show password"
+  );
 
-      input.type = showing ? "text" : "password";
+  button.setAttribute(
+    "title",
+    showing ? "Hide password" : "Show password"
+  );
 
-      button.innerHTML = showing
-        ? `
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 3l18 18"/>
-            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
-            <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.1 3.8"/>
-            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/>
-          </svg>
-        `
-        : `
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        `;
+  button.textContent = showing ? "Hide" : "Show";
+}
 
-      button.setAttribute(
-        "aria-label",
-        showing ? "Hide password" : "Show password"
-      );
+/* =====================================
+   SHOPMASTER ADMIN REGISTRATION
+===================================== */
 
-      button.setAttribute(
-        "title",
-        showing ? "Hide password" : "Show password"
-      );
+const signupForm = document.getElementById("adminSignupForm");
+const signupButton = document.getElementById("adminSignupButton");
 
+signupForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    alert("Your passwords do not match.");
+    return;
+  }
+
+  if (password.length < 8) {
+    alert("Password must contain at least 8 characters.");
+    return;
+  }
+
+  const appwrite = window.ShopMasterAppwrite;
+
+  if (!appwrite) {
+    alert("Appwrite configuration has not loaded. Please refresh the page.");
+    return;
+  }
+
+  const registrationData = {
+    fullName: document.getElementById("fullName").value.trim(),
+    username: document.getElementById("username").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    gender: document.getElementById("gender").value,
+    password: password,
+    shopName: document.getElementById("shopName").value.trim(),
+    category: document.getElementById("category").value,
+    address: document.getElementById("address").value.trim(),
+    currency: document.getElementById("currency").value
+  };
+
+  signupButton.disabled = true;
+  signupButton.textContent = "Creating Account...";
+
+  try {
+    const execution = await appwrite.functions.createExecution(
+      appwrite.functionIds.registration,
+      JSON.stringify(registrationData),
+      false,
+      "/",
+      "POST",
+      {
+        "Content-Type": "application/json"
+      }
+    );
+
+    let result = {};
+
+    try {
+      result = JSON.parse(execution.responseBody || "{}");
+    } catch {
+      throw new Error("The registration server returned an invalid response.");
     }
 
-    /* =====================================
-       ADMIN REGISTRATION VALIDATION
-    ===================================== */
+    if (
+      execution.responseStatusCode >= 200 &&
+      execution.responseStatusCode < 300 &&
+      result.success === true
+    ) {
+      alert("Registration successful! You can now log in.");
 
-    document
-      .getElementById("adminSignupForm")
-      .addEventListener("submit", function(event) {
+      window.location.href = "admin-login.html";
+      return;
+    }
 
-        event.preventDefault();
+    throw new Error(
+      result.message || "Registration failed. Please try again."
+    );
 
-        const password =
-          document.getElementById("password").value;
+  } catch (error) {
+    console.error("ShopMaster registration error:", error);
+    alert(error.message || "Unable to register. Please try again.");
 
-        const confirmPassword =
-          document.getElementById("confirmPassword").value;
+  } finally {
+    signupButton.disabled = false;
+    signupButton.textContent = "Create Admin Account";
+  }
+});
 
-        if (password !== confirmPassword) {
-          alert("Your passwords do not match.");
-          return;
-        }
+/* =====================================
+   OTHER REGISTRATION OPTIONS
+===================================== */
 
-        if (password.length < 8) {
-          alert("Password must contain at least 8 characters.");
-          return;
-        }
+document.getElementById("googleSignup").addEventListener("click", () => {
+  alert("Google registration has not been connected yet.");
+});
 
-        alert(
-          "Registration will be activated after Appwrite integration."
-        );
+document.getElementById("phoneSignup").addEventListener("click", () => {
+  alert("Phone registration has not been connected yet.");
+});
 
-      });
 
   </script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
