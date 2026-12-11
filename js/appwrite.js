@@ -39,7 +39,11 @@
     Role: Appwrite.Role,
 
     // DATABASE ID
-    databaseId: "6b1afb670019b078e161",
+    databaseId:
+ // APPWRITE FUNCTIONS
+functionIds: {
+  registration: "6b1bb960002e0c6c1cf7"
+},"6b1afb670019b078e161",
 
     // COLLECTIONS
     collections: {
