@@ -1,0 +1,10 @@
+
+{
+  "name": "shopmaster-registration",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "node-appwrite": "^21.1.0"
+  }
+}
