@@ -1,13 +1,7 @@
 
-import {
-  Client,
-  Users,
-  Databases,
-  ID,
-  Permission,
-  Role
-} from "node-appwrite";
+import { randomUUID } from "node:crypto";
 
+const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const PROJECT_ID = "6b1af8c1001d3a774a33";
 const DATABASE_ID = "6b1afb670019b078e161";
 
@@ -17,6 +11,52 @@ const COLLECTIONS = {
 };
 
 const ALLOWED_ORIGIN = "https://kimkeith47.github.io";
+
+// DIRECT APPWRITE REST API REQUEST
+
+async function appwriteRequest(path, method, apiKey, body = null) {
+
+  const options = {
+    method,
+    headers: {
+      "X-Appwrite-Project": PROJECT_ID,
+      "X-Appwrite-Key": apiKey,
+      "Content-Type": "application/json"
+    }
+  };
+
+  if (body !== null) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(ENDPOINT + path, options);
+  const responseText = await response.text();
+
+  let result = {};
+
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      result = { message: responseText };
+    }
+  }
+
+  if (!response.ok) {
+    const err = new Error(
+      result.message || "Appwrite request failed."
+    );
+
+    err.status = response.status;
+    err.type = result.type || "appwrite_error";
+
+    throw err;
+  }
+
+  return result;
+}
+
+// MAIN FUNCTION
 
 export default async ({ req, res, log, error }) => {
 
@@ -42,14 +82,18 @@ export default async ({ req, res, log, error }) => {
   if (req.method !== "POST") {
     return res.json({
       success: false,
-      message: "Method not allowed"
+      message: "Method not allowed."
     }, 405, headers);
   }
 
+  // CHECK ENVIRONMENT VARIABLE
+
   const apiKey = process.env.SHOPMASTER_API_KEY;
 
+  log("API KEY PRESENT: " + Boolean(apiKey));
+
   if (!apiKey) {
-    error("Registration API key is missing.");
+    error("SHOPMASTER_API_KEY is missing.");
 
     return res.json({
       success: false,
@@ -61,15 +105,9 @@ export default async ({ req, res, log, error }) => {
   let shopId = null;
   let stage = "Starting registration";
 
-  const client = new Client()
-    .setEndpoint("https://fra.cloud.appwrite.io/v1")
-    .setProject(PROJECT_ID)
-    .setKey(apiKey);
-
-  const users = new Users(client);
-  const databases = new Databases(client);
-
   try {
+
+    // READ REGISTRATION DATA
 
     const data = req.bodyJson || {};
 
@@ -86,18 +124,24 @@ export default async ({ req, res, log, error }) => {
       currency
     } = data;
 
-    // VALIDATION
+    // VALIDATE REQUIRED FIELDS
+
+    const requiredFields = [
+      fullName,
+      username,
+      email,
+      password,
+      phone,
+      shopName,
+      category,
+      address,
+      currency
+    ];
 
     if (
-      !fullName ||
-      !username ||
-      !email ||
-      !password ||
-      !phone ||
-      !shopName ||
-      !category ||
-      !address ||
-      !currency
+      !requiredFields.every(
+        value => typeof value === "string" && value.trim().length > 0
+      )
     ) {
       return res.json({
         success: false,
@@ -105,30 +149,10 @@ export default async ({ req, res, log, error }) => {
       }, 400, headers);
     }
 
-    if (
-      typeof password !== "string" ||
-      password.length < 8 ||
-      password.length > 256
-    ) {
+    if (password.length < 8 || password.length > 256) {
       return res.json({
         success: false,
         message: "Password must be between 8 and 256 characters."
-      }, 400, headers);
-    }
-
-    if (
-      typeof fullName !== "string" ||
-      typeof username !== "string" ||
-      typeof email !== "string" ||
-      typeof phone !== "string" ||
-      typeof shopName !== "string" ||
-      typeof category !== "string" ||
-      typeof address !== "string" ||
-      typeof currency !== "string"
-    ) {
-      return res.json({
-        success: false,
-        message: "Invalid registration field format."
       }, 400, headers);
     }
 
@@ -148,8 +172,9 @@ export default async ({ req, res, log, error }) => {
       }, 400, headers);
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = fullName.trim();
     const cleanUsername = username.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.json({
@@ -167,24 +192,22 @@ export default async ({ req, res, log, error }) => {
 
     // STEP 1: CREATE OWNER ACCOUNT
 
-log("NETWORK TEST: Checking Appwrite connection.");
-
-const networkTest = await fetch(
-  "https://fra.cloud.appwrite.io/v1/health"
-);
-
-log("NETWORK TEST STATUS: " + networkTest.status);
     stage = "STEP 1: Creating Appwrite owner account";
     log(stage);
 
-    const user = await users.create({
-      userId: ID.unique(),
-      email: cleanEmail,
-      password,
-      name: fullName.trim()
-    });
+    userId = randomUUID();
 
-    userId = user.$id;
+    await appwriteRequest(
+      "/users",
+      "POST",
+      apiKey,
+      {
+        userId,
+        email: cleanEmail,
+        password,
+        name: cleanName
+      }
+    );
 
     log("STEP 1 SUCCESS: Owner account created.");
 
@@ -193,28 +216,31 @@ log("NETWORK TEST STATUS: " + networkTest.status);
     stage = "STEP 2: Creating shop document";
     log(stage);
 
-    const shop = await databases.createDocument({
-      databaseId: DATABASE_ID,
-      collectionId: COLLECTIONS.shops,
-      documentId: ID.unique(),
+    const shop = await appwriteRequest(
+      `/databases/${DATABASE_ID}/collections/${COLLECTIONS.shops}/documents`,
+      "POST",
+      apiKey,
+      {
+        documentId: randomUUID(),
 
-      data: {
-        ownerId: userId,
-        shopName: shopName.trim(),
-        phone: phone.trim(),
-        email: cleanEmail,
-        category: category.trim(),
-        address: address.trim(),
-        currency: currency.trim().toUpperCase(),
-        logoUrl: "",
-        status: "active"
-      },
+        data: {
+          ownerId: userId,
+          shopName: shopName.trim(),
+          phone: phone.trim(),
+          email: cleanEmail,
+          category: category.trim(),
+          address: address.trim(),
+          currency: currency.trim().toUpperCase(),
+          logoUrl: "",
+          status: "active"
+        },
 
-      permissions: [
-        Permission.read(Role.user(userId)),
-        Permission.update(Role.user(userId))
-      ]
-    });
+        permissions: [
+          `read("user:${userId}")`,
+          `update("user:${userId}")`
+        ]
+      }
+    );
 
     shopId = shop.$id;
 
@@ -225,45 +251,52 @@ log("NETWORK TEST STATUS: " + networkTest.status);
     stage = "STEP 3: Creating owner membership";
     log(stage);
 
-    await databases.createDocument({
-      databaseId: DATABASE_ID,
-      collectionId: COLLECTIONS.members,
-      documentId: ID.unique(),
+    await appwriteRequest(
+      `/databases/${DATABASE_ID}/collections/${COLLECTIONS.members}/documents`,
+      "POST",
+      apiKey,
+      {
+        documentId: randomUUID(),
 
-      data: {
-        userId: userId,
-        shopId: shopId,
-        fullName: fullName.trim(),
-        username: cleanUsername,
-        email: cleanEmail,
-        phone: phone.trim(),
-        gender: typeof gender === "string" ? gender : "",
-        role: "owner",
-        status: "active",
-        permissions: "owner"
-      },
+        data: {
+          userId,
+          shopId,
+          fullName: cleanName,
+          username: cleanUsername,
+          email: cleanEmail,
+          phone: phone.trim(),
+          gender: typeof gender === "string" ? gender : "",
+          role: "owner",
+          status: "active",
+          permissions: "owner"
+        },
 
-      permissions: [
-        Permission.read(Role.user(userId))
-      ]
-    });
+        permissions: [
+          `read("user:${userId}")`
+        ]
+      }
+    );
 
     log("STEP 3 SUCCESS: Owner membership created.");
 
     // REGISTRATION COMPLETE
 
+    log("SHOPMASTER REGISTRATION COMPLETED.");
+
     return res.json({
       success: true,
       message: "ShopMaster registration completed successfully.",
-      userId: userId,
-      shopId: shopId
+      userId,
+      shopId
     }, 201, headers);
 
   } catch (err) {
 
     error("FAILED AT: " + stage);
     error("ERROR NAME: " + (err.name || "Unknown"));
-    error("ERROR MESSAGE: " + (err.message || "Unknown error"));
+    error("ERROR MESSAGE: " + (err.message || "Unknown"));
+    error("ERROR TYPE: " + (err.type || "Unknown"));
+    error("ERROR STATUS: " + (err.status || "Unknown"));
 
     if (err.cause) {
       error("ERROR CAUSE: " + (
@@ -271,15 +304,16 @@ log("NETWORK TEST STATUS: " + networkTest.status);
       ));
     }
 
-    // ROLLBACK SHOP IF CREATED
+    // REMOVE SHOP IF IT WAS CREATED
 
     if (shopId) {
       try {
-        await databases.deleteDocument({
-          databaseId: DATABASE_ID,
-          collectionId: COLLECTIONS.shops,
-          documentId: shopId
-        });
+
+        await appwriteRequest(
+          `/databases/${DATABASE_ID}/collections/${COLLECTIONS.shops}/documents/${shopId}`,
+          "DELETE",
+          apiKey
+        );
 
         log("Shop rollback completed.");
 
@@ -288,13 +322,16 @@ log("NETWORK TEST STATUS: " + networkTest.status);
       }
     }
 
-    // ROLLBACK USER IF CREATED
+    // REMOVE USER IF IT WAS CREATED
 
     if (userId) {
       try {
-        await users.delete({
-          userId: userId
-        });
+
+        await appwriteRequest(
+          `/users/${userId}`,
+          "DELETE",
+          apiKey
+        );
 
         log("User rollback completed.");
 
@@ -307,7 +344,9 @@ log("NETWORK TEST STATUS: " + networkTest.status);
       success: false,
       message: "Registration failed.",
       failedAt: stage,
-      error: err.message || "Unknown error"
+      error: err.message || "Unknown error",
+      errorType: err.type || err.name || "Unknown",
+      errorStatus: err.status || null
     }, 500, headers);
   }
 };
