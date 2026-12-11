@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>Employee Registration | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main class="auth-container">
+    <section class="auth-card">
+
+      <div class="auth-logo">
+        SHOP<span>MASTER</span>
+      </div>
+
+      <h1 class="auth-title">Employee Registration</h1>
+
+      <p class="auth-subtitle">
+        Create an account and request to join your shop.
+        Your shop admin must approve your request.
+      </p>
+
+      <form id="employeeSignupForm">
+
+        <div class="divider">PERSONAL INFORMATION</div>
+
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" class="form-control"
+            placeholder="Enter your full name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" class="form-control"
+            placeholder="Choose a username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control"
+            placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" class="form-control"
+            placeholder="Enter your phone number" required>
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" class="form-control" required>
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="prefer_not_to_say">Prefer not to say</option>
+          </select>
+        </div>
+
+        <div class="divider">SHOP INFORMATION</div>
+
+        <div class="form-group">
+          <label for="shopName">Registered Shop Name</label>
+          <input type="text" id="shopName" class="form-control"
+            placeholder="Enter the shop name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="shopPhone">Shop Phone Number</label>
+          <input type="tel" id="shopPhone" class="form-control"
+            placeholder="Enter the shop's registered phone" required>
+        </div>
+
+        <div class="divider">ACCOUNT SECURITY</div>
+
+        <div class="form-group">
+          <label for="password">Create Password</label>
+          <input type="password" id="password" class="form-control"
+            placeholder="Create a password" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" class="form-control"
+            placeholder="Confirm your password" minlength="8" required>
+        </div>
+
+        <button type="submit" class="btn" id="employeeSignupButton">
+          Request to Join Shop
+        </button>
+
+      </form>
+
+      <div class="auth-links">
+        <p>Already registered?
+          <a href="employee-login.html">Employee Login</a>
+        </p>
+        <p><a href="index.html">Back to Home</a></p>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("employeeSignupForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+          alert("Your passwords do not match.");
+          return;
+        }
+
+        if (password.length < 8) {
+          alert("Password must contain at least 8 characters.");
+          return;
+        }
+
+        alert("The employee registration page is ready. Backend connection is our next step. No account has been created yet.");
+      });
+  </script>
+</body>
+</html>
