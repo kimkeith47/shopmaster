@@ -167,6 +167,13 @@ export default async ({ req, res, log, error }) => {
 
     // STEP 1: CREATE OWNER ACCOUNT
 
+log("NETWORK TEST: Checking Appwrite connection.");
+
+const networkTest = await fetch(
+  "https://fra.cloud.appwrite.io/v1/health"
+);
+
+log("NETWORK TEST STATUS: " + networkTest.status);
     stage = "STEP 1: Creating Appwrite owner account";
     log(stage);
 
