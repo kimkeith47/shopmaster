@@ -3,7 +3,7 @@
 
   const rows = document.getElementById("lowStockRows");
   const message = document.getElementById("dashboardMessage");
-  const currency = "UGX";
+  let currency = "UGX";
   let shopId = "";
   let products = [];
 
@@ -87,6 +87,7 @@
     }
 
     shopId = membership.shopId;
+    currency = membership.currency || "UGX";
     sessionStorage.setItem("shopmasterShopId", shopId);
     sessionStorage.setItem("shopmasterUserId", user.$id);
     sessionStorage.setItem("shopmasterRole", membership.role);
@@ -97,6 +98,9 @@
       membership.role === "owner" ? "Shop owner" :
         membership.role === "admin" ? "Administrator" : "Employee";
     document.getElementById("userAvatar").textContent = name.slice(0, 1).toUpperCase();
+    if (membership.role === "employee") {
+      document.querySelector('.workspace-nav a[href="employees.html"]').hidden = true;
+    }
   }
 
   document.getElementById("copyShopId").addEventListener("click", async () => {
