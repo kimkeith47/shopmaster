@@ -19,18 +19,24 @@ const ALLOWED_ORIGIN = "https://kimkeith47.github.io";
 async function appwriteRequest(
   path,
   method,
-  apiKey,
+  apiKey = null,
   body = null,
   extraHeaders = {}
 ) {
+  const requestHeaders = {
+    "X-Appwrite-Project": PROJECT_ID,
+    "Content-Type": "application/json",
+    ...extraHeaders
+  };
+
+  // Only send the API key when one is provided.
+  if (apiKey) {
+    requestHeaders["X-Appwrite-Key"] = apiKey;
+  }
+
   const options = {
     method,
-    headers: {
-      "X-Appwrite-Project": PROJECT_ID,
-      "X-Appwrite-Key": apiKey,
-      "Content-Type": "application/json",
-      ...extraHeaders
-    }
+    headers: requestHeaders
   };
 
   if (body !== null) {
@@ -87,10 +93,16 @@ function queryParam(attribute, value) {
     values: [value]
   };
 
-  return "queries[]=" + encodeURIComponent(JSON.stringify(query));
+  return "queries[]=" + encodeURIComponent(
+    JSON.stringify(query)
+  );
 }
 
-async function listDocuments(apiKey, collectionId, filters = []) {
+async function listDocuments(
+  apiKey,
+  collectionId,
+  filters = []
+) {
   const queryString = filters.length
     ? "?" + filters.join("&") + "&limit=100"
     : "?limit=100";
@@ -102,19 +114,31 @@ async function listDocuments(apiKey, collectionId, filters = []) {
   );
 }
 
+function authorizationError(message) {
+  const err = new Error(message);
+  err.status = 403;
+  return err;
+}
+
 // --------------------------------------------------
 // VERIFY AUTHENTICATED USER
 // --------------------------------------------------
 
-async function verifyUser(apiKey, jwt) {
+async function verifyUser(jwt) {
   if (!jwt || typeof jwt !== "string") {
-    throw new Error("Authentication is required.");
+    const err = new Error(
+      "Please sign in before continuing."
+    );
+
+    err.status = 401;
+    throw err;
   }
 
+  // JWT authentication only. Do not send the API key here.
   return appwriteRequest(
     "/account",
     "GET",
-    apiKey,
+    null,
     null,
     {
       "X-Appwrite-JWT": jwt
@@ -126,32 +150,62 @@ async function verifyUser(apiKey, jwt) {
 // VERIFY SHOP ADMIN
 // --------------------------------------------------
 
-async function verifyAdmin(apiKey, jwt, shopId) {
-  const account = await verifyUser(apiKey, jwt);
+async function verifyAdmin(apiKey, jwt, shopId = "") {
+  const account = await verifyUser(jwt);
+
+  const filters = [
+    queryParam("userId", account.$id)
+  ];
+
+  if (shopId) {
+    filters.push(queryParam("shopId", shopId));
+  }
 
   const result = await listDocuments(
     apiKey,
     COLLECTIONS.members,
-    [
-      queryParam("userId", account.$id),
-      queryParam("shopId", shopId)
-    ]
+    filters
   );
 
-  const membership = result.documents.find(member =>
+  const memberships = result.documents || [];
+
+  const membership = memberships.find(member =>
     ["owner", "admin"].includes(member.role) &&
-    member.status === "active"
+    member.status === "active" &&
+    (!shopId || member.shopId === shopId)
   );
 
   if (!membership) {
-    throw new Error(
-      "You do not have permission to manage this shop."
+    throw authorizationError(
+      "You do not have permission to access this shop."
     );
   }
 
   return {
     account,
     membership
+  };
+}
+
+// --------------------------------------------------
+// VERIFY ADMIN LOGIN
+// --------------------------------------------------
+
+async function verifyAdminLogin(apiKey, jwt) {
+  const result = await verifyAdmin(apiKey, jwt);
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      message: "Administrator authentication successful.",
+      userId: result.account.$id,
+      email: result.account.email,
+      name: result.account.name,
+      shopId: result.membership.shopId,
+      role: result.membership.role,
+      fullName: result.membership.fullName
+    }
   };
 }
 
@@ -185,7 +239,8 @@ async function registerOwner(data, apiKey, log) {
 
   if (
     !required.every(value =>
-      typeof value === "string" && value.trim().length > 0
+      typeof value === "string" &&
+      value.trim().length > 0
     )
   ) {
     return {
@@ -506,7 +561,7 @@ async function registerEmployee(data, apiKey, log) {
 // EMPLOYEE MANAGEMENT
 // --------------------------------------------------
 
-async function manageEmployees(data, apiKey, log) {
+async function manageEmployees(data, apiKey, log, jwt) {
   const operation = data.operation;
   const shopId = cleanString(data.shopId);
   const memberId = cleanString(data.memberId);
@@ -521,7 +576,8 @@ async function manageEmployees(data, apiKey, log) {
     };
   }
 
-  await verifyAdmin(apiKey, data.jwt, shopId);
+  // Verify the signed-in administrator for this shop.
+  await verifyAdmin(apiKey, jwt, shopId);
 
   // LIST EMPLOYEES
 
@@ -746,7 +802,7 @@ export default async ({ req, res, log, error }) => {
   const headers = {
     "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Appwrite-Project, X-Appwrite-JWT",
     "Content-Type": "application/json"
   };
 
@@ -771,8 +827,6 @@ export default async ({ req, res, log, error }) => {
 
   const apiKey = process.env.SHOPMASTER_API_KEY;
 
-  log("SHOPMASTER API KEY PRESENT: " + Boolean(apiKey));
-
   if (!apiKey) {
     error("SHOPMASTER_API_KEY is missing.");
 
@@ -786,14 +840,26 @@ export default async ({ req, res, log, error }) => {
     const data = req.bodyJson || {};
     const operation = data.operation || "registerOwner";
 
+    // This JWT is supplied by Appwrite when an authenticated
+    // user invokes the function through the Appwrite SDK.
+    const jwt =
+      req.headers?.["x-appwrite-user-jwt"] ||
+      req.headers?.["X-Appwrite-User-JWT"] ||
+      null;
+
     log("Operation requested: " + operation);
 
     let result;
 
     if (operation === "registerOwner") {
       result = await registerOwner(data, apiKey, log);
+
     } else if (operation === "registerEmployee") {
       result = await registerEmployee(data, apiKey, log);
+
+    } else if (operation === "verifyAdmin") {
+      result = await verifyAdminLogin(apiKey, jwt);
+
     } else if (
       [
         "approveEmployee",
@@ -804,7 +870,13 @@ export default async ({ req, res, log, error }) => {
         "listEmployees"
       ].includes(operation)
     ) {
-      result = await manageEmployees(data, apiKey, log);
+      result = await manageEmployees(
+        data,
+        apiKey,
+        log,
+        jwt
+      );
+
     } else {
       return res.json({
         success: false,
@@ -819,13 +891,18 @@ export default async ({ req, res, log, error }) => {
     );
 
   } catch (err) {
-    error("SHOPMASTER FUNCTION ERROR: " + (err.message || "Unknown error"));
+    error(
+      "SHOPMASTER FUNCTION ERROR: " +
+      (err.message || "Unknown error")
+    );
+
     error("ERROR TYPE: " + (err.type || "Unknown"));
     error("ERROR STATUS: " + (err.status || "Unknown"));
 
-    const status = err.status === 401 || err.status === 403
-      ? err.status
-      : 400;
+    const status =
+      err.status === 401 || err.status === 403
+        ? err.status
+        : 400;
 
     return res.json({
       success: false,
