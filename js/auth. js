@@ -1,14 +1,13 @@
 
 (() => {
   "use strict";
-alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
 
   const form = document.getElementById("adminLoginForm");
   const button = document.getElementById("adminLoginButton");
   const message = document.getElementById("adminLoginMessage");
 
   if (!form || !button || !message) {
-    console.error("ShopMaster: Admin login elements were not found.");
+    console.error("ShopMaster: Admin login elements not found.");
     return;
   }
 
@@ -20,7 +19,7 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
     message.style.color = success ? "#d6ad61" : "#ff7777";
   }
 
-  window.togglePassword = function(inputId, buttonElement) {
+  window.togglePassword = function (inputId, buttonElement) {
     const input = document.getElementById(inputId);
 
     if (!input) return;
@@ -28,10 +27,12 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
     const showing = input.type === "password";
     input.type = showing ? "text" : "password";
 
-    buttonElement.setAttribute(
-      "aria-label",
-      showing ? "Hide password" : "Show password"
-    );
+    if (buttonElement) {
+      buttonElement.setAttribute(
+        "aria-label",
+        showing ? "Hide password" : "Show password"
+      );
+    }
   };
 
   form.addEventListener("submit", async (event) => {
@@ -42,21 +43,19 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
 
     const app = window.ShopMasterAppwrite;
 
-    if (!window.Appwrite) {
-      showMessage("Appwrite SDK did not load. Check your internet connection.");
+    if (!window.Appwrite || !app) {
+      showMessage("Appwrite is not initialized. Please reload the page.");
       return;
     }
 
-    if (!app) {
-      showMessage("Appwrite configuration failed to initialize.");
-      return;
-    }
+    const email = document
+      .getElementById("adminIdentity")
+      .value.trim()
+      .toLowerCase();
 
-    const emailInput = document.getElementById("adminIdentity");
-    const passwordInput = document.getElementById("adminPassword");
-
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
+    const password = document
+      .getElementById("adminPassword")
+      .value;
 
     if (!email || !password) {
       showMessage("Please enter your email and password.");
@@ -66,21 +65,15 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
     loginInProgress = true;
     button.disabled = true;
     button.textContent = "Checking account...";
-    message.style.display = "none";
-
-    let sessionCreated = false;
 
     try {
-      // STEP 1: Authenticate with Appwrite
+      // Step 1: Authenticate with Appwrite.
       await app.account.createEmailPasswordSession(email, password);
-      sessionCreated = true;
 
-      console.log("ShopMaster: Authentication successful.");
-
-      // STEP 2: Get authenticated user
+      // Step 2: Retrieve authenticated user.
       const user = await app.account.get();
 
-      // STEP 3: Find active shop membership
+      // Step 3: Find active shop memberships.
       const memberships = await app.databases.listDocuments(
         app.databaseId,
         app.collections.members,
@@ -91,60 +84,42 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
         ]
       );
 
+      // Step 4: Verify administrator role.
       const membership = memberships.documents.find(member =>
         ["owner", "admin"].includes(member.role)
       );
 
       if (!membership) {
         await app.account.deleteSession("current");
-        sessionCreated = false;
-
         throw new Error(
-          "This account has no active admin membership."
+          "This account does not have active administrator access."
         );
       }
 
-      // STEP 4: Create a JWT for secure backend requests
-      const jwtResult = await app.account.createJWT();
+      // Step 5: Generate authenticated JWT.
+      const jwt = await app.account.createJWT();
 
-      // STEP 5: Save admin session information
-      sessionStorage.setItem("shopmasterAdminJWT", jwtResult.jwt);
+      // Step 6: Store temporary admin session information.
+      sessionStorage.setItem("shopmasterAdminJWT", jwt.jwt);
       sessionStorage.setItem("shopmasterAdminShopId", membership.shopId);
       sessionStorage.setItem("shopmasterAdminUserId", user.$id);
       sessionStorage.setItem("shopmasterAdminRole", membership.role);
 
       showMessage(
-        "Login successful. Admin access verified.",
+        "Admin authentication successful.",
         true
       );
 
-      console.log("ShopMaster: Admin membership verified.");
+      console.log("ShopMaster: Admin authentication successful.");
 
-      // Dashboard page will be connected once it is created.
-      // Do not redirect to a page that does not exist yet.
-
+      // Dashboard will be connected when its page is ready.
+      
     } catch (error) {
       console.error("ShopMaster admin login error:", error);
 
-      if (sessionCreated) {
-        try {
-          await app.account.deleteSession("current");
-        } catch (sessionError) {
-          console.error("Could not clear failed login session:", sessionError);
-        }
-      }
-
-      sessionStorage.removeItem("shopmasterAdminJWT");
-      sessionStorage.removeItem("shopmasterAdminShopId");
-      sessionStorage.removeItem("shopmasterAdminUserId");
-      sessionStorage.removeItem("shopmasterAdminRole");
-
-      const errorMessage =
-        error && error.message
-          ? error.message
-          : "Login failed. Please try again.";
-
-      showMessage(errorMessage);
+      showMessage(
+        error.message || "Login failed. Please try again."
+      );
 
     } finally {
       loginInProgress = false;
@@ -154,4 +129,5 @@ alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
   });
 
   console.log("ShopMaster admin authentication script loaded.");
+
 })();
