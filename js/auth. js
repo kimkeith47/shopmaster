@@ -1,6 +1,7 @@
 
 (() => {
   "use strict";
+alert("SHOPMASTER AUTH SCRIPT IS RUNNING");
 
   const form = document.getElementById("adminLoginForm");
   const button = document.getElementById("adminLoginButton");
