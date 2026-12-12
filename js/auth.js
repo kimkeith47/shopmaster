@@ -66,7 +66,10 @@
     button.textContent = "Checking account...";
 
     try {
-      await app.account.createEmailPasswordSession(email, password);
+      await await app.account.createEmailPasswordSession({
+  email: email,
+  password: password
+});
 
       const user = await app.account.get();
 
