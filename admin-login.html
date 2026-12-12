@@ -1,30 +1,23 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
-
   <title>Admin Login | ShopMaster</title>
-
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-
   <main class="auth-container">
-
     <section class="auth-card">
 
       <div class="auth-logo">
         SHOP<span>MASTER</span>
       </div>
 
-      <h1 class="auth-title">
-        Admin Login
-      </h1>
+      <h1 class="auth-title">Admin Login</h1>
 
       <p class="auth-subtitle">
         Sign in to manage your shop.
@@ -33,27 +26,21 @@
       <form id="adminLoginForm">
 
         <div class="form-group">
-          <label for="adminIdentity">
-            Email or Username
-          </label>
-
+          <label for="adminIdentity">Email Address</label>
           <input
-            type="text"
+            type="email"
             id="adminIdentity"
             class="form-control"
-            placeholder="Enter email or username"
+            placeholder="Enter your admin email"
             autocomplete="username"
             required
           >
         </div>
 
         <div class="form-group">
-          <label for="adminPassword">
-            Password
-          </label>
+          <label for="adminPassword">Password</label>
 
           <div class="password-wrapper">
-
             <input
               type="password"
               id="adminPassword"
@@ -69,19 +56,13 @@
               onclick="togglePassword('adminPassword', this)"
               aria-label="Show password"
             >
-              <svg viewBox="0 0 24 24"
-                   width="20"
-                   height="20"
-                   fill="none"
-                   stroke="currentColor"
-                   stroke-width="1.8"
-                   stroke-linecap="round"
-                   stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor"
+                stroke-width="1.8">
                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
             </button>
-
           </div>
         </div>
 
@@ -91,10 +72,11 @@
             Remember me
           </label>
 
-          <a href="forgot-password.html">
-            Forgot password?
-          </a>
+          <a href="forgot-password.html">Forgot password?</a>
         </div>
+
+        <p id="adminLoginMessage" role="alert"
+          style="display:none; margin:12px 0;"></p>
 
         <button type="submit" class="btn" id="adminLoginButton">
           Login as Admin
@@ -108,12 +90,12 @@
         type="button"
         class="btn btn-outline"
         id="adminGoogleLogin"
+        disabled
       >
-        Continue with Google
+        Google Login Coming Soon
       </button>
 
       <div class="auth-links">
-
         <p>
           Don't have an admin account?
           <a href="signup.html">Create Account</a>
@@ -127,55 +109,135 @@
         <p>
           <a href="index.html">Back to Home</a>
         </p>
-
       </div>
 
     </section>
-
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
 
   <script>
     function togglePassword(inputId, button) {
       const input = document.getElementById(inputId);
-
       const showing = input.type === "password";
 
       input.type = showing ? "text" : "password";
-
-      button.innerHTML = showing
-        ? `<svg viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-             <path d="M3 3l18 18"/>
-             <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
-             <path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-4 4.8"/>
-             <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
-           </svg>`
-        : `<svg viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
-             <circle cx="12" cy="12" r="3"/>
-           </svg>`;
 
       button.setAttribute(
         "aria-label",
         showing ? "Hide password" : "Show password"
       );
-    }
-  </script>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-<script src="js/appwrite.js"></script>
 
+      button.textContent = showing ? "Hide" : "Show";
+    }
+
+    const app = window.ShopMasterAppwrite;
+
+    const loginForm = document.getElementById("adminLoginForm");
+    const loginButton = document.getElementById("adminLoginButton");
+    const message = document.getElementById("adminLoginMessage");
+
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.style.display = "block";
+      message.style.color = success ? "#d6ad61" : "#ff7777";
+    }
+
+    loginForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!app) {
+        showMessage("Appwrite connection is unavailable.");
+        return;
+      }
+
+      const email = document
+        .getElementById("adminIdentity")
+        .value.trim()
+        .toLowerCase();
+
+      const password = document
+        .getElementById("adminPassword")
+        .value;
+
+      loginButton.disabled = true;
+      loginButton.textContent = "Checking account...";
+
+      try {
+        // 1. Create Appwrite login session
+        await app.account.createEmailPasswordSession(
+          email,
+          password
+        );
+
+        // 2. Get authenticated account
+        const user = await app.account.get();
+
+        // 3. Find this user's active shop membership
+        const memberships = await app.databases.listDocuments(
+          app.databaseId,
+          app.collections.members,
+          [
+            app.Query.equal("userId", user.$id),
+            app.Query.equal("status", "active")
+          ]
+        );
+
+        const adminMembership = memberships.documents.find(
+          member =>
+            member.role === "owner" ||
+            member.role === "admin"
+        );
+
+        if (!adminMembership) {
+          await app.account.deleteSession("current");
+
+          throw new Error(
+            "This account does not have active admin access."
+          );
+        }
+
+        // 4. Create short-lived authenticated JWT
+        const jwtResult = await app.account.createJWT();
+
+        // 5. Keep management credentials for this tab
+        sessionStorage.setItem(
+          "shopmasterAdminJWT",
+          jwtResult.jwt
+        );
+
+        sessionStorage.setItem(
+          "shopmasterAdminShopId",
+          adminMembership.shopId
+        );
+
+        sessionStorage.setItem(
+          "shopmasterAdminUserId",
+          user.$id
+        );
+
+        sessionStorage.setItem(
+          "shopmasterAdminRole",
+          adminMembership.role
+        );
+
+        showMessage("Login successful. Opening dashboard...", true);
+
+        // 6. Open admin dashboard
+        window.location.href = "admin-dashboard.html";
+
+      } catch (error) {
+        console.error("Admin login error:", error);
+
+        showMessage(
+          error.message || "Login failed. Check your details."
+        );
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login as Admin";
+      }
+    });
+  </script>
 </body>
 </html>
