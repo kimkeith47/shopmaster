@@ -228,12 +228,11 @@ console.log("APPWRITE AUTHENTICATION SUCCESS");
         // 6. Open admin dashboard
         window.location.href = "admin-dashboard.html";
 
-      } catch (error) {
-        console.error("Admin login error:", error);
-
-        showMessage(
-          error.message || "Login failed. Check your details."
-        );
+      catch (error) {
+  console.error("ADMIN LOGIN ERROR:", error);
+  document.getElementById("errorMessage").textContent =
+    error.message || "Login failed. Please try again.";
+}
 
         loginButton.disabled = false;
         loginButton.textContent = "Login as Admin";
