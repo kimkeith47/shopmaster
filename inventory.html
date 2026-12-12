@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172a">
+  <title>Inventory | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="inventory-body">
+  <div class="inventory-shell">
+    <aside class="sidebar">
+      <a class="brand inventory-brand" href="inventory.html">SHOP<span>MASTER</span></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="workspace-nav" aria-label="Workspace">
+        <a class="sidebar-link" href="dashboard.html">
+          <span class="sidebar-icon">⌂</span> Overview
+        </a>
+        <a class="sidebar-link active" href="inventory.html" aria-current="page">
+          <span class="sidebar-icon">▦</span> Inventory
+        </a>
+        <a class="sidebar-link" href="employees.html">
+          <span class="sidebar-icon">♙</span> Team
+        </a>
+      </nav>
+      <div class="sidebar-shop">
+        <span class="sidebar-label">SHOP ID</span>
+        <div class="shop-id-row">
+          <code id="shopIdText">Loading…</code>
+          <button type="button" class="icon-button" id="copyShopId" aria-label="Copy shop ID" title="Copy shop ID">⧉</button>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="user-chip">
+          <span class="user-avatar" id="userAvatar">S</span>
+          <span><strong id="userName">Shop user</strong><small id="userRole">Member</small></span>
+        </div>
+        <button type="button" class="sidebar-link signout-button" id="signOut">↪ <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <main class="inventory-main">
+      <header class="inventory-header">
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h1>Inventory</h1>
+          <p class="header-subtitle">A clear view of your shop’s stock and product health.</p>
+        </div>
+        <button type="button" class="btn inventory-add" id="addProduct">＋ <span>Add product</span></button>
+      </header>
+
+      <div id="inventoryMessage" class="form-message" role="status" aria-live="polite"></div>
+
+      <section class="stats-grid" aria-label="Inventory summary">
+        <article class="stat-card stat-blue">
+          <span class="stat-icon">▦</span>
+          <p>Total products</p>
+          <strong id="totalProducts">—</strong>
+          <small>Products in your catalogue</small>
+        </article>
+        <article class="stat-card stat-teal">
+          <span class="stat-icon">◈</span>
+          <p>Units in stock</p>
+          <strong id="stockUnits">—</strong>
+          <small>Combined available quantity</small>
+        </article>
+        <article class="stat-card stat-amber">
+          <span class="stat-icon">⌁</span>
+          <p>Low stock</p>
+          <strong id="lowStock">—</strong>
+          <small>At or below reorder level</small>
+        </article>
+        <article class="stat-card stat-violet">
+          <span class="stat-icon">↗</span>
+          <p>Stock value</p>
+          <strong id="stockValue">—</strong>
+          <small>Estimated retail value</small>
+        </article>
+      </section>
+
+      <section class="inventory-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Products</h2>
+            <p>Search, review and manage your shop catalogue.</p>
+          </div>
+          <span class="product-count" id="productCount">0 products</span>
+        </div>
+        <div class="inventory-filters">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="productSearch" type="search" placeholder="Search name or SKU" aria-label="Search products">
+          </label>
+          <label class="filter-label">
+            <span class="sr-only">Filter by category</span>
+            <select id="categoryFilter" class="form-control">
+              <option value="">All categories</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrapper inventory-table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">Price</th>
+                <th scope="col">In stock</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="productRows"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" hidden>
+            <span class="empty-icon">▦</span>
+            <h3>No products yet</h3>
+            <p>Add your first product to start tracking shop inventory.</p>
+            <button type="button" class="btn" id="emptyAddProduct">Add your first product</button>
+          </div>
+          <div id="noResults" class="empty-state" hidden>
+            <h3>No matching products</h3>
+            <p>Try a different search term or category.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="inventory-footer">ShopMaster · Inventory made easier</footer>
+    </main>
+  </div>
+
+  <dialog class="product-dialog" id="productDialog" aria-labelledby="dialogTitle">
+    <form id="productForm" class="product-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PRODUCT DETAILS</p>
+          <h2 id="dialogTitle">Add product</h2>
+        </div>
+        <button type="button" class="icon-button dialog-close" id="closeDialog" aria-label="Close dialog">×</button>
+      </div>
+      <input type="hidden" id="productId">
+      <div class="form-grid">
+        <div class="form-group form-span">
+          <label for="productName">Product name</label>
+          <input class="form-control" id="productName" maxlength="225" placeholder="e.g. Premium rice" required>
+        </div>
+        <div class="form-group">
+          <label for="productSku">SKU / product code</label>
+          <input class="form-control" id="productSku" maxlength="100" placeholder="e.g. RICE-001" required>
+        </div>
+        <div class="form-group">
+          <label for="productCategory">Category</label>
+          <select class="form-control" id="productCategory" required>
+            <option value="">Choose category</option>
+            <option>Grocery</option>
+            <option>Beverages</option>
+            <option>Household</option>
+            <option>Electronics</option>
+            <option>Apparel</option>
+            <option>Health &amp; beauty</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="productPrice">Unit price (UGX)</label>
+          <input class="form-control" id="productPrice" type="number" min="0" step="0.01" placeholder="0" required>
+        </div>
+        <div class="form-group">
+          <label for="productQuantity">Current stock</label>
+          <input class="form-control" id="productQuantity" type="number" min="0" step="1" placeholder="0" required>
+        </div>
+        <div class="form-group">
+          <label for="productUnit">Unit</label>
+          <select class="form-control" id="productUnit" required>
+            <option value="">Choose unit</option>
+            <option value="piece">Piece</option>
+            <option value="pack">Pack</option>
+            <option value="box">Box</option>
+            <option value="kg">Kilogram</option>
+            <option value="litre">Litre</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reorderLevel">Low-stock alert at</label>
+          <input class="form-control" id="reorderLevel" type="number" min="0" step="1" value="5" required>
+        </div>
+      </div>
+      <p id="productFormMessage" class="form-message" role="alert" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-quiet" id="cancelDialog">Cancel</button>
+        <button type="submit" class="btn" id="saveProduct">Save product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>

@@ -7,7 +7,8 @@ const DATABASE_ID = "6b1afb670019b078e161";
 
 const COLLECTIONS = {
   shops: "6b1afcf100098fa60cd0",
-  members: "6b1b0276001d966453e3"
+  members: "6b1b0276001d966453e3",
+  products: "6b1b0a110011adcd213d"
 };
 
 const ALLOWED_ORIGIN = "https://kimkeith47.github.io";
@@ -187,6 +188,34 @@ async function verifyAdmin(apiKey, jwt, shopId = "") {
   };
 }
 
+async function verifyShopMember(apiKey, jwt, shopId = "") {
+  const account = await verifyUser(jwt);
+  const filters = [queryParam("userId", account.$id)];
+
+  if (shopId) {
+    filters.push(queryParam("shopId", shopId));
+  }
+
+  const result = await listDocuments(
+    apiKey,
+    COLLECTIONS.members,
+    filters
+  );
+  const membership = (result.documents || []).find(member =>
+    member.status === "active" &&
+    ["owner", "admin", "employee"].includes(member.role) &&
+    (!shopId || member.shopId === shopId)
+  );
+
+  if (!membership) {
+    throw authorizationError(
+      "You do not have active access to this shop."
+    );
+  }
+
+  return { account, membership };
+}
+
 // --------------------------------------------------
 // VERIFY ADMIN LOGIN
 // --------------------------------------------------
@@ -207,6 +236,174 @@ async function verifyAdminLogin(apiKey, jwt) {
       fullName: result.membership.fullName
     }
   };
+}
+
+async function verifyEmployeeLogin(apiKey, jwt) {
+  const result = await verifyShopMember(apiKey, jwt);
+
+  if (result.membership.role !== "employee") {
+    throw authorizationError(
+      "This account does not have employee access."
+    );
+  }
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      message: "Employee authentication successful.",
+      userId: result.account.$id,
+      email: result.account.email,
+      name: result.account.name,
+      shopId: result.membership.shopId,
+      role: result.membership.role,
+      fullName: result.membership.fullName
+    }
+  };
+}
+
+function productData(data) {
+  const name = cleanString(data.name);
+  const sku = cleanString(data.sku);
+  const category = cleanString(data.category);
+  const unit = cleanString(data.unit);
+  const price = Number(data.price);
+  const quantity = Number(data.quantity);
+  const reorderLevel = Number(data.reorderLevel);
+
+  if (
+    !name || !sku || !category || !unit ||
+    !Number.isFinite(price) || price < 0 ||
+    !Number.isInteger(quantity) || quantity < 0 ||
+    !Number.isInteger(reorderLevel) || reorderLevel < 0
+  ) {
+    const err = new Error(
+      "Enter a name, SKU, category, unit, valid price, and whole-number stock values."
+    );
+    err.status = 400;
+    throw err;
+  }
+
+  if (
+    name.length > 225 ||
+    sku.length > 100 ||
+    category.length > 100 ||
+    unit.length > 30
+  ) {
+    const err = new Error("One or more product fields are too long.");
+    err.status = 400;
+    throw err;
+  }
+
+  return { name, sku, category, unit, price, quantity, reorderLevel };
+}
+
+async function manageInventory(data, apiKey, jwt, operation) {
+  const shopId = cleanString(data.shopId);
+
+  if (!shopId) {
+    const err = new Error("Shop ID is required.");
+    err.status = 400;
+    throw err;
+  }
+
+  const { account, membership } = await verifyShopMember(
+    apiKey,
+    jwt,
+    shopId
+  );
+
+  if (
+    operation !== "listProducts" &&
+    !["owner", "admin"].includes(membership.role)
+  ) {
+    throw authorizationError(
+      "Only shop administrators can change inventory."
+    );
+  }
+
+  if (operation === "listProducts") {
+    const result = await listDocuments(
+      apiKey,
+      COLLECTIONS.products,
+      [queryParam("shopId", shopId)]
+    );
+
+    return {
+      status: 200,
+      body: { success: true, products: result.documents || [] }
+    };
+  }
+
+  const collectionId = COLLECTIONS.products;
+
+  if (operation === "createProduct") {
+    const values = productData(data);
+    const product = await appwriteRequest(
+      `/databases/${DATABASE_ID}/collections/${collectionId}/documents`,
+      "POST",
+      apiKey,
+      {
+        documentId: randomUUID(),
+        data: { ...values, shopId, createdBy: account.$id },
+        permissions: [
+          `read("user:${account.$id}")`,
+          `update("user:${account.$id}")`,
+          `delete("user:${account.$id}")`
+        ]
+      }
+    );
+
+    return {
+      status: 201,
+      body: { success: true, product }
+    };
+  }
+
+  const productId = cleanString(data.productId);
+  if (!productId) {
+    const err = new Error("Product ID is required.");
+    err.status = 400;
+    throw err;
+  }
+
+  const productPath =
+    `/databases/${DATABASE_ID}/collections/${collectionId}/documents/` +
+    encodeURIComponent(productId);
+  const existing = await appwriteRequest(productPath, "GET", apiKey);
+
+  if (existing.shopId !== shopId) {
+    const err = new Error("Product not found in this shop.");
+    err.status = 404;
+    throw err;
+  }
+
+  if (operation === "updateProduct") {
+    const product = await appwriteRequest(
+      productPath,
+      "PATCH",
+      apiKey,
+      { data: productData(data) }
+    );
+
+    return {
+      status: 200,
+      body: { success: true, product }
+    };
+  }
+
+  if (operation === "deleteProduct") {
+    await appwriteRequest(productPath, "DELETE", apiKey);
+
+    return {
+      status: 200,
+      body: { success: true, message: "Product deleted." }
+    };
+  }
+
+  const err = new Error("Unknown inventory operation.");
+  err.status = 400;
+  throw err;
 }
 
 // --------------------------------------------------
@@ -860,6 +1057,24 @@ export default async ({ req, res, log, error }) => {
     } else if (operation === "verifyAdmin") {
       result = await verifyAdminLogin(apiKey, jwt);
 
+    } else if (operation === "verifyEmployee") {
+      result = await verifyEmployeeLogin(apiKey, jwt);
+
+    } else if (
+      [
+        "listProducts",
+        "createProduct",
+        "updateProduct",
+        "deleteProduct"
+      ].includes(operation)
+    ) {
+      result = await manageInventory(
+        data,
+        apiKey,
+        jwt,
+        operation
+      );
+
     } else if (
       [
         "approveEmployee",
@@ -900,7 +1115,7 @@ export default async ({ req, res, log, error }) => {
     error("ERROR STATUS: " + (err.status || "Unknown"));
 
     const status =
-      err.status === 401 || err.status === 403
+      Number.isInteger(err.status) && err.status >= 400 && err.status <= 599
         ? err.status
         : 400;
 

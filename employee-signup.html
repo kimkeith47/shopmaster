@@ -65,16 +65,12 @@
         <div class="divider">SHOP INFORMATION</div>
 
         <div class="form-group">
-          <label for="shopName">Registered Shop Name</label>
-          <input type="text" id="shopName" class="form-control"
-            placeholder="Enter the shop name" required>
+          <label for="shopId">Shop ID</label>
+          <input type="text" id="shopId" class="form-control"
+            placeholder="Ask your shop administrator for the Shop ID" required>
         </div>
 
-        <div class="form-group">
-          <label for="shopPhone">Shop Phone Number</label>
-          <input type="tel" id="shopPhone" class="form-control"
-            placeholder="Enter the shop's registered phone" required>
-        </div>
+        <p id="employeeSignupMessage" class="form-message" role="alert" aria-live="polite"></p>
 
         <div class="divider">ACCOUNT SECURITY</div>
 
@@ -98,7 +94,7 @@
 
       <div class="auth-links">
         <p>Already registered?
-          <a href="employee-login.html">Employee Login</a>
+          <a href="login.html">Employee Login</a>
         </p>
         <p><a href="index.html">Back to Home</a></p>
       </div>
@@ -106,27 +102,50 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
   <script>
-    document.getElementById("employeeSignupForm")
-      .addEventListener("submit", function(event) {
-        event.preventDefault();
+    const form = document.getElementById("employeeSignupForm");
+    const button = document.getElementById("employeeSignupButton");
+    const message = document.getElementById("employeeSignupMessage");
 
-        const password = document.getElementById("password").value;
-        const confirmPassword =
-          document.getElementById("confirmPassword").value;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      message.textContent = "";
+      message.classList.remove("is-error", "is-success");
 
-        if (password !== confirmPassword) {
-          alert("Your passwords do not match.");
-          return;
-        }
+      const password = document.getElementById("password").value;
+      if (password !== document.getElementById("confirmPassword").value) {
+        message.textContent = "Your passwords do not match.";
+        message.classList.add("is-error");
+        return;
+      }
 
-        if (password.length < 8) {
-          alert("Password must contain at least 8 characters.");
-          return;
-        }
-
-        alert("The employee registration page is ready. Backend connection is our next step. No account has been created yet.");
-      });
+      button.disabled = true;
+      button.textContent = "Submitting request...";
+      try {
+        const result = await window.ShopMasterApi.execute("registerEmployee", {
+          fullName: document.getElementById("fullName").value.trim(),
+          username: document.getElementById("username").value.trim(),
+          email: document.getElementById("email").value.trim().toLowerCase(),
+          phone: document.getElementById("phone").value.trim(),
+          gender: document.getElementById("gender").value,
+          shopId: document.getElementById("shopId").value.trim(),
+          password
+        });
+        message.textContent = result.message;
+        message.classList.add("is-success");
+        form.reset();
+      } catch (error) {
+        console.error("ShopMaster employee registration error:", error);
+        message.textContent = error.message || "Unable to submit your request.";
+        message.classList.add("is-error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Request to Join Shop";
+      }
+    });
   </script>
 </body>
 </html>

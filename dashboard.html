@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172a">
+  <title>Overview | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="inventory-body">
+  <div class="inventory-shell">
+    <aside class="sidebar">
+      <a class="brand inventory-brand" href="dashboard.html">SHOP<span>MASTER</span></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="workspace-nav" aria-label="Workspace">
+        <a class="sidebar-link active" href="dashboard.html" aria-current="page">
+          <span class="sidebar-icon">⌂</span> Overview
+        </a>
+        <a class="sidebar-link" href="inventory.html">
+          <span class="sidebar-icon">▦</span> Inventory
+        </a>
+        <a class="sidebar-link" href="employees.html">
+          <span class="sidebar-icon">♙</span> Team
+        </a>
+      </nav>
+      <div class="sidebar-shop">
+        <span class="sidebar-label">SHOP ID</span>
+        <div class="shop-id-row">
+          <code id="shopIdText">Loading…</code>
+          <button type="button" class="icon-button" id="copyShopId" aria-label="Copy shop ID" title="Copy shop ID">⧉</button>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="user-chip">
+          <span class="user-avatar" id="userAvatar">S</span>
+          <span><strong id="userName">Shop user</strong><small id="userRole">Member</small></span>
+        </div>
+        <button type="button" class="sidebar-link signout-button" id="signOut">↪ <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <main class="inventory-main">
+      <header class="inventory-header">
+        <div>
+          <p class="eyebrow">SHOP OVERVIEW</p>
+          <h1>Good to see you</h1>
+          <p class="header-subtitle">A quick snapshot of your products and stock health.</p>
+        </div>
+        <a class="btn inventory-add" href="inventory.html">View inventory</a>
+      </header>
+
+      <div id="dashboardMessage" class="form-message" role="status" aria-live="polite"></div>
+
+      <section class="stats-grid" aria-label="Shop summary">
+        <article class="stat-card stat-blue">
+          <span class="stat-icon">▦</span>
+          <p>Total products</p>
+          <strong id="totalProducts">—</strong>
+          <small>Products in your catalogue</small>
+        </article>
+        <article class="stat-card stat-teal">
+          <span class="stat-icon">◈</span>
+          <p>Units in stock</p>
+          <strong id="stockUnits">—</strong>
+          <small>Combined available quantity</small>
+        </article>
+        <article class="stat-card stat-amber">
+          <span class="stat-icon">⌁</span>
+          <p>Low stock</p>
+          <strong id="lowStock">—</strong>
+          <small>Products at or below reorder level</small>
+        </article>
+        <article class="stat-card stat-violet">
+          <span class="stat-icon">↗</span>
+          <p>Stock value</p>
+          <strong id="stockValue">—</strong>
+          <small>Estimated retail value</small>
+        </article>
+      </section>
+
+      <section class="inventory-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Products to check</h2>
+            <p>Items at or below their reorder level.</p>
+          </div>
+          <a class="product-count" href="inventory.html">Manage products</a>
+        </div>
+        <div class="table-wrapper inventory-table-wrap">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">In stock</th>
+                <th scope="col">Reorder at</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockRows"></tbody>
+          </table>
+          <div id="emptyLowStock" class="empty-state" hidden>
+            <span class="empty-icon">✓</span>
+            <h3>Stock is looking good</h3>
+            <p>No products are currently at or below their reorder level.</p>
+          </div>
+          <div id="emptyProducts" class="empty-state" hidden>
+            <span class="empty-icon">▦</span>
+            <h3>No products yet</h3>
+            <p>Add products to see your shop’s inventory overview.</p>
+            <a class="btn" href="inventory.html">Add your first product</a>
+          </div>
+        </div>
+      </section>
+      <footer class="inventory-footer">ShopMaster · Inventory made easier</footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

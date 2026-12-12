@@ -356,39 +356,10 @@ signupForm.addEventListener("submit", async function(event) {
   signupButton.textContent = "Creating Account...";
 
   try {
-    const execution = await appwrite.functions.createExecution(
-      appwrite.functionIds.registration,
-      JSON.stringify(registrationData),
-      false,
-      "/",
-      "POST",
-      {
-        "Content-Type": "application/json"
-      }
-    );
-
-    let result = {};
-
-    try {
-      result = JSON.parse(execution.responseBody || "{}");
-    } catch {
-      throw new Error("The registration server returned an invalid response.");
-    }
-
-    if (
-      execution.responseStatusCode >= 200 &&
-      execution.responseStatusCode < 300 &&
-      result.success === true
-    ) {
-      alert("Registration successful! You can now log in.");
-
-      window.location.href = "admin-login.html";
-      return;
-    }
-
-    throw new Error(
-      result.message || "Registration failed. Please try again."
-    );
+    await window.ShopMasterApi.execute("registerOwner", registrationData);
+    alert("Registration successful! You can now log in.");
+    window.location.href = "admin-login.html";
+    return;
 
   } catch (error) {
     console.error("ShopMaster registration error:", error);
@@ -416,5 +387,6 @@ document.getElementById("phoneSignup").addEventListener("click", () => {
   </script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script src="js/appwrite.js"></script>
+<script src="js/api.js"></script>
 </body>
 </html>
