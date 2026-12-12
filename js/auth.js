@@ -42,19 +42,21 @@
 
     const app = window.ShopMasterAppwrite;
 
-    if (!app || !window.Appwrite) {
+    if (!app || !app.account || !app.functions) {
       showMessage("Appwrite is not initialized. Reload the page.");
       return;
     }
 
-    const email = document
-      .getElementById("adminIdentity")
-      .value.trim()
-      .toLowerCase();
+    const emailInput = document.getElementById("adminIdentity");
+    const passwordInput = document.getElementById("adminPassword");
 
-    const password = document
-      .getElementById("adminPassword")
-      .value;
+    if (!emailInput || !passwordInput) {
+      showMessage("Login form fields are missing.");
+      return;
+    }
+
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
 
     if (!email || !password) {
       showMessage("Enter your email and password.");
@@ -66,45 +68,94 @@
     button.textContent = "Checking account...";
 
     try {
-      await await app.account.createEmailPasswordSession({
-  email: email,
-  password: password
-});
+      // STEP 1: Authenticate with Appwrite.
+      await app.account.createEmailPasswordSession({
+        email,
+        password
+      });
 
+      // STEP 2: Get the authenticated account.
       const user = await app.account.get();
 
-      const memberships = await app.databases.listDocuments(
-        app.databaseId,
-        app.collections.members,
-        [
-          app.Query.equal("userId", user.$id),
-          app.Query.equal("status", "active"),
-          app.Query.limit(100)
-        ]
-      );
+      button.textContent = "Verifying administrator...";
 
-      const membership = memberships.documents.find(member =>
-        ["owner", "admin"].includes(member.role)
-      );
+      // STEP 3: Ask the backend to verify admin membership.
+      // The Appwrite SDK sends the authenticated session
+      // with this function execution.
+      const execution = await app.functions.createExecution({
+        functionId: app.functionIds.registration,
+        body: JSON.stringify({
+          operation: "verifyAdmin"
+        }),
+        async: false
+      });
 
-      if (!membership) {
-        await app.account.deleteSession("current");
-        throw new Error("No active administrator access found.");
+      if (execution.responseStatusCode < 200 ||
+          execution.responseStatusCode >= 300) {
+        throw new Error("Administrator verification request failed.");
       }
 
-      const jwt = await app.account.createJWT();
+      let result;
 
-      sessionStorage.setItem("shopmasterAdminJWT", jwt.jwt);
-      sessionStorage.setItem("shopmasterAdminShopId", membership.shopId);
-      sessionStorage.setItem("shopmasterAdminUserId", user.$id);
-      sessionStorage.setItem("shopmasterAdminRole", membership.role);
+      try {
+        result = JSON.parse(execution.responseBody || "{}");
+      } catch {
+        throw new Error("The server returned an invalid response.");
+      }
+
+      if (!result.success) {
+        throw new Error(
+          result.message || "No active administrator access found."
+        );
+      }
+
+      // STEP 4: Confirm the returned membership belongs
+      // to the account that just signed in.
+      if (
+        result.userId !== user.$id ||
+        !result.shopId ||
+        !["owner", "admin"].includes(result.role)
+      ) {
+        throw new Error("Administrator verification failed.");
+      }
+
+      // STEP 5: Store verified administrator information.
+      sessionStorage.setItem(
+        "shopmasterAdminShopId",
+        result.shopId
+      );
+
+      sessionStorage.setItem(
+        "shopmasterAdminUserId",
+        user.$id
+      );
+
+      sessionStorage.setItem(
+        "shopmasterAdminRole",
+        result.role
+      );
 
       showMessage("Admin authentication successful.", true);
 
       console.log("ShopMaster: Admin authentication successful.");
 
+      // Dashboard redirect will be added after the login test.
+
     } catch (error) {
       console.error("ShopMaster admin login error:", error);
+
+      // Do not leave an employee or unauthorized account
+      // signed in through the administrator login page.
+      try {
+        await app.account.deleteSession("current");
+      } catch (sessionError) {
+        console.warn("Session cleanup:", sessionError.message);
+      }
+
+      sessionStorage.removeItem("shopmasterAdminShopId");
+      sessionStorage.removeItem("shopmasterAdminUserId");
+      sessionStorage.removeItem("shopmasterAdminRole");
+
       showMessage(error.message || "Admin login failed.");
 
     } finally {
