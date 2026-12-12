@@ -114,130 +114,132 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="js/appwrite.js"></script>
 
-  <script>
-    function togglePassword(inputId, button) {
-      const input = document.getElementById(inputId);
-      const showing = input.type === "password";
+<script>
+  function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+    const showing = input.type === "password";
 
-      input.type = showing ? "text" : "password";
+    input.type = showing ? "text" : "password";
 
-      button.setAttribute(
-        "aria-label",
-        showing ? "Hide password" : "Show password"
+    button.setAttribute(
+      "aria-label",
+      showing ? "Hide password" : "Show password"
+    );
+  }
+
+  const app = window.ShopMasterAppwrite;
+
+  const loginForm = document.getElementById("adminLoginForm");
+  const loginButton = document.getElementById("adminLoginButton");
+  const message = document.getElementById("adminLoginMessage");
+
+  function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.display = "block";
+    message.style.color = success ? "#d6ad61" : "#ff7777";
+  }
+
+  loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!app) {
+      showMessage("Appwrite connection is unavailable.");
+      return;
+    }
+
+    const email = document
+      .getElementById("adminIdentity")
+      .value.trim()
+      .toLowerCase();
+
+    const password = document
+      .getElementById("adminPassword")
+      .value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Checking account...";
+
+    try {
+      // STEP 1: Authenticate with Appwrite
+      await app.account.createEmailPasswordSession(email, password);
+
+      console.log("APPWRITE AUTHENTICATION SUCCESS");
+
+      // STEP 2: Get authenticated user
+      const user = await app.account.get();
+
+      console.log("AUTHENTICATED USER:", user.$id);
+
+      // STEP 3: Find active admin membership
+      const memberships = await app.databases.listDocuments(
+        app.databaseId,
+        app.collections.members,
+        [
+          app.Query.equal("userId", user.$id),
+          app.Query.equal("status", "active")
+        ]
       );
 
-      button.textContent = showing ? "Hide" : "Show";
-    }
+      const adminMembership = memberships.documents.find(
+        member =>
+          member.role === "owner" ||
+          member.role === "admin"
+      );
 
-    const app = window.ShopMasterAppwrite;
+      if (!adminMembership) {
+        await app.account.deleteSession("current");
 
-    const loginForm = document.getElementById("adminLoginForm");
-    const loginButton = document.getElementById("adminLoginButton");
-    const message = document.getElementById("adminLoginMessage");
-
-    function showMessage(text, success = false) {
-      message.textContent = text;
-      message.style.display = "block";
-      message.style.color = success ? "#d6ad61" : "#ff7777";
-    }
-
-    loginForm.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      if (!app) {
-        showMessage("Appwrite connection is unavailable.");
-        return;
+        throw new Error(
+          "This account does not have active admin access."
+        );
       }
 
-      const email = document
-        .getElementById("adminIdentity")
-        .value.trim()
-        .toLowerCase();
+      // STEP 4: Create JWT
+      const jwtResult = await app.account.createJWT();
 
-      const password = document
-        .getElementById("adminPassword")
-        .value;
+      // STEP 5: Save session information
+      sessionStorage.setItem(
+        "shopmasterAdminJWT",
+        jwtResult.jwt
+      );
 
-      loginButton.disabled = true;
-      loginButton.textContent = "Checking account...";
+      sessionStorage.setItem(
+        "shopmasterAdminShopId",
+        adminMembership.shopId
+      );
 
-      try {
-        // 1. Create Appwrite login session
-        await app.account.createEmailPasswordSession(
-          email,
-          password
-        );
-console.log("APPWRITE AUTHENTICATION SUCCESS");
+      sessionStorage.setItem(
+        "shopmasterAdminUserId",
+        user.$id
+      );
 
-        // 2. Get authenticated account
-        const user = await app.account.get();
+      sessionStorage.setItem(
+        "shopmasterAdminRole",
+        adminMembership.role
+      );
 
-        // 3. Find this user's active shop membership
-        const memberships = await app.databases.listDocuments(
-          app.databaseId,
-          app.collections.members,
-          [
-            app.Query.equal("userId", user.$id),
-            app.Query.equal("status", "active")
-          ]
-        );
+      showMessage(
+        "Login successful. Opening dashboard...",
+        true
+      );
 
-        const adminMembership = memberships.documents.find(
-          member =>
-            member.role === "owner" ||
-            member.role === "admin"
-        );
+      // STEP 6: Open dashboard
+      window.location.href = "admin-dashboard.html";
 
-        if (!adminMembership) {
-          await app.account.deleteSession("current");
+    } catch (error) {
+      console.error("ADMIN LOGIN ERROR:", error);
 
-          throw new Error(
-            "This account does not have active admin access."
-          );
-        }
+      showMessage(
+        error.message || "Login failed. Please try again."
+      );
 
-        // 4. Create short-lived authenticated JWT
-        const jwtResult = await app.account.createJWT();
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Login as Admin";
+    }
+  });
+</script>
 
-        // 5. Keep management credentials for this tab
-        sessionStorage.setItem(
-          "shopmasterAdminJWT",
-          jwtResult.jwt
-        );
-
-        sessionStorage.setItem(
-          "shopmasterAdminShopId",
-          adminMembership.shopId
-        );
-
-        sessionStorage.setItem(
-          "shopmasterAdminUserId",
-          user.$id
-        );
-
-        sessionStorage.setItem(
-          "shopmasterAdminRole",
-          adminMembership.role
-        );
-
-        showMessage("Login successful. Opening dashboard...", true);
-
-        // 6. Open admin dashboard
-        window.location.href = "admin-dashboard.html";
-
-      catch (error) {
-  console.error("ADMIN LOGIN ERROR:", error);
-  document.getElementById("errorMessage").textContent =
-    error.message || "Login failed. Please try again.";
-}
-
-        loginButton.disabled = false;
-        loginButton.textContent = "Login as Admin";
-      }
-    });
-  </script>
 </body>
 </html>
