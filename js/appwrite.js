@@ -2,8 +2,10 @@
 (() => {
   "use strict";
 
+  window.ShopMasterAppwrite = null;
+
   if (!window.Appwrite) {
-    console.error("Appwrite SDK did not load.");
+    console.error("ShopMaster: Appwrite SDK did not load.");
     return;
   }
 
@@ -18,11 +20,19 @@
     const databases = new window.Appwrite.Databases(client);
     const functions = new window.Appwrite.Functions(client);
 
+    if (
+      !window.Appwrite.Query ||
+      !window.Appwrite.ID
+    ) {
+      throw new Error("Required Appwrite SDK features are missing.");
+    }
+
     window.ShopMasterAppwrite = {
       client,
       account,
       databases,
       functions,
+
       ID: window.Appwrite.ID,
       Query: window.Appwrite.Query,
       Permission: window.Appwrite.Permission,
@@ -53,7 +63,7 @@
     console.log("ShopMaster Appwrite initialized successfully.");
 
   } catch (error) {
-    console.error("Appwrite initialization failed:", error);
+    console.error("ShopMaster Appwrite initialization failed:", error);
     window.ShopMasterAppwrite = null;
   }
 })();
