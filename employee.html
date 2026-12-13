@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Management | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/employees.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container">
+  <h2>Employee Management</h2>
+  <p class="muted" style="margin:8px 0 20px">Review and manage employee accounts.</p>
+
+  <section class="card">
+    <input class="input" id="employee-search"
+      placeholder="Search employees..." style="margin-bottom:15px">
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th><th>Email</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employee-list">
+          <tr><td colspan="4">Loading employees...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html">⌂<span>Home</span></a>
+  <a href="inventory.html">▦<span>Products</span></a>
+  <a href="sales.html">＋<span>Sales</span></a>
+  <a class="active" href="employees.html">♙<span>Team</span></a>
+  <a href="settings.html">⚙<span>Settings</span></a>
+</nav>
+</body>
+</html>
