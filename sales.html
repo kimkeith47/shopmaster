@@ -47,7 +47,19 @@
         Loading products...
       </div>
     </section>
-
+<div class="card" style="margin-bottom:18px">
+  <h3 class="card-title">Scan Product Barcode</h3>
+  <video id="barcode-video" playsinline
+    style="width:100%;max-height:240px;display:block;background:#000;border-radius:12px">
+  </video>
+  <p id="barcode-message" class="muted" style="margin:10px 0">
+    Use your phone camera to scan a stock barcode.
+  </p>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-primary" id="start-barcode-scan">Start Scanner</button>
+    <button class="btn btn-secondary" id="stop-barcode-scan">Stop</button>
+  </div>
+</div>
     <section class="card">
       <h3 class="card-title">Shopping Cart</h3>
       <div id="cart-items">
