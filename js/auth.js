@@ -1,6 +1,7 @@
 
 /* =====================================
    SHOPMASTER — AUTHENTICATION
+   WITH EMPLOYEE ACTIVITY TRACKING
 ===================================== */
 
 (() => {
@@ -9,16 +10,16 @@
 
   async function login(email, password, role) {
     try {
-      // Check whether this browser already has a session.
       let user = null;
 
+      // Check for an existing session.
       try {
         user = await appwrite.account.get();
       } catch (error) {
         user = null;
       }
 
-      // Only create a session if one does not already exist.
+      // Create a session if one does not exist.
       if (!user) {
         await appwrite.account.createEmailPasswordSession(
           email,
@@ -55,6 +56,20 @@
         JSON.stringify(result.member)
       );
 
+      // Record employee login.
+      if (role === "employee") {
+        try {
+          await api.execute("recordEmployeeActivity", {
+            eventType: "login"
+          });
+        } catch (activityError) {
+          console.error(
+            "Employee login activity could not be recorded:",
+            activityError
+          );
+        }
+      }
+
       location.href =
         role === "admin"
           ? "dashboard.html"
@@ -66,6 +81,24 @@
   }
 
   async function logout() {
+    const member = JSON.parse(
+      sessionStorage.getItem("shopmaster-member") || "null"
+    );
+
+    try {
+      // Record employee logout before ending the session.
+      if (member && member.role === "employee") {
+        await api.execute("recordEmployeeActivity", {
+          eventType: "logout"
+        });
+      }
+    } catch (activityError) {
+      console.error(
+        "Employee logout activity could not be recorded:",
+        activityError
+      );
+    }
+
     try {
       await api.logout();
     } catch (error) {
