@@ -1,0 +1,13 @@
+
+{
+  "name": "shopmaster-registration",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^21.1.0"
+  }
+}
