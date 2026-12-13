@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,40 +8,33 @@
   <title>ShopMaster | Smart Shop Management</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="manifest" href="manifest.json">
-  <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <title>ShopMaster | Smart Shop Management</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="manifest" href="manifest.json">
-  <style>
-    .hero{min-height:75vh;display:grid;place-items:center;text-align:center}
-    .hero h1{font-size:clamp(38px,8vw,76px);letter-spacing:-2px}
-    .hero h1 span{color:var(--gold)}
-    .hero p{max-width:560px;color:var(--muted);line-height:1.7;margin:18px auto 28px}
-    .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-    @media(max-width:650px){.features{grid-template-columns:1fr}}
-  </style>
 </head>
+
 <body>
+
 <header class="app-header">
   <div class="brand">SHOPMASTER</div>
   <button class="btn btn-secondary" data-theme-toggle>☀</button>
 </header>
 
 <main class="page-container">
+
   <section class="hero">
     <div>
-      <p class="gold" style="letter-spacing:4px;font-weight:800">SMART BUSINESS MANAGEMENT</p>
-      <h1>Manage Your Shop.<br><span>Master Your Business.</span></h1>
+      <p class="gold" style="letter-spacing:4px;font-weight:800">
+        SMART BUSINESS MANAGEMENT
+      </p>
+
+      <h1>
+        Manage Your Shop.<br>
+        <span>Master Your Business.</span>
+      </h1>
+
       <p>
         Manage inventory, track sales, monitor employees and understand
         your business from one simple platform.
       </p>
+
       <div class="hero-actions">
         <a href="admin-login.html" class="btn btn-primary">Admin Login</a>
         <a href="login.html" class="btn btn-secondary">Employee Login</a>
@@ -49,45 +43,56 @@
   </section>
 
   <section class="features">
+
     <article class="card">
       <h3 class="gold">Inventory</h3>
-      <p class="muted" style="margin-top:10px">Keep track of products and stock.</p>
+      <p class="muted" style="margin-top:10px">
+        Keep track of products and stock.
+      </p>
     </article>
+
     <article class="card">
       <h3 class="gold">Sales</h3>
-      <p class="muted" style="margin-top:10px">Record transactions and payments.</p>
+      <p class="muted" style="margin-top:10px">
+        Record transactions and payments.
+      </p>
     </article>
+
     <article class="card">
       <h3 class="gold">Management</h3>
-      <p class="muted" style="margin-top:10px">Manage staff and business activity.</p>
+      <p class="muted" style="margin-top:10px">
+        Manage staff and business activity.
+      </p>
     </article>
+
   </section>
 
-  
-<section class="landing-register" style="text-align:center">
+  <section class="landing-register" style="text-align:center">
     <h2>Get started with ShopMaster</h2>
+
     <p class="muted" style="margin:12px 0 20px">
-        Create a shop account or join an existing shop.
+      Create a shop account or join an existing shop.
     </p>
 
     <div class="hero-actions">
-        <a href="signup.html" class="btn btn-primary">
-            Register Your Shop
-        </a>
+      <a href="signup.html" class="btn btn-primary">
+        Register Your Shop
+      </a>
 
-        <a href="employee-signup.html" class="btn btn-secondary">
-            Join a Shop
-        </a>
+      <a href="employee-signup.html" class="btn btn-secondary">
+        Join a Shop
+      </a>
     </div>
 
     <p class="muted" style="margin-top:22px;font-size:12px">
-        © 2026 ShopMaster
+      © 2026 ShopMaster. Created by Kimara Keith
     </p>
-</section>
+  </section>
 
 </main>
 
 <script src="js/theme.js"></script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -96,61 +101,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-</body>
-</html>
-</head>
-<body>
-<header class="app-header">
-  <div class="brand">SHOPMASTER</div>
-  <button class="btn btn-secondary" data-theme-toggle>☀</button>
-</header>
 
-<main class="page-container">
-  <section class="hero">
-    <div>
-      <p class="gold" style="letter-spacing:4px;font-weight:800">SMART BUSINESS MANAGEMENT</p>
-      <h1>Manage Your Shop.<br><span>Master Your Business.</span></h1>
-      <p>
-        Manage inventory, track sales, monitor employees and understand
-        your business from one simple platform.
-      </p>
-      <div class="hero-actions">
-        <a href="admin-login.html" class="btn btn-primary">Admin Login</a>
-        <a href="login.html" class="btn btn-secondary">Employee Login</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="features">
-    <article class="card">
-      <h3 class="gold">Inventory</h3>
-      <p class="muted" style="margin-top:10px">Keep track of products and stock.</p>
-    </article>
-    <article class="card">
-      <h3 class="gold">Sales</h3>
-      <p class="muted" style="margin-top:10px">Record transactions and payments.</p>
-    </article>
-    <article class="card">
-      <h3 class="gold">Management</h3>
-      <p class="muted" style="margin-top:10px">Manage staff and business activity.</p>
-    </article>
-  </section>
-
-  <section style="text-align:center;padding:45px 0 20px">
-    <p class="muted">New to ShopMaster?</p>
-    <a href="signup.html" class="gold">Register your shop</a>
-    <p class="muted" style="margin-top:12px;font-size:12px">© 2026 ShopMaster</p>
-  </section>
-</main>
-
-<script src="js/theme.js"></script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service worker:", error));
-  });
-}
-</script>
 </body>
 </html>
