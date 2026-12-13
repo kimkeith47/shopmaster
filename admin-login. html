@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body>
+<header class="app-header"><div class="brand">SHOPMASTER</div>
+<button class="btn btn-secondary" data-theme-toggle>☀</button></header>
+
+<main class="page-container" style="max-width:480px;padding-top:55px">
+  <section class="card">
+    <h2>Administrator Login</h2>
+    <p class="muted" style="margin:8px 0 22px">Sign in to manage your shop.</p>
+
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input class="input" name="email" type="email" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="input" id="admin-password" name="password"
+          type="password" required autocomplete="current-password">
+        <button type="button" class="btn btn-secondary"
+          data-password-toggle="#admin-password">Show password</button>
+      </div>
+      <p id="form-message" class="muted" style="margin-bottom:12px"></p>
+      <button class="btn btn-primary" type="submit" style="width:100%">Login</button>
+    </form>
+
+    <p style="margin-top:18px" class="muted">
+      <a href="forgot-password.html">Forgot password?</a>
+    </p>
+    <p style="margin-top:12px" class="muted">
+      New shop? <a class="gold" href="signup.html">Register here</a>
+    </p>
+  </section>
+</main>
+</body>
+</html>
