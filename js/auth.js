@@ -1,3 +1,4 @@
+
 /* =====================================
    SHOPMASTER — AUTHENTICATION
 ===================================== */
@@ -8,9 +9,24 @@
 
   async function login(email, password, role) {
     try {
-      await appwrite.account.createEmailPasswordSession(email, password);
+      // Check whether this browser already has a session.
+      let user = null;
 
-      const user = await appwrite.account.get();
+      try {
+        user = await appwrite.account.get();
+      } catch (error) {
+        user = null;
+      }
+
+      // Only create a session if one does not already exist.
+      if (!user) {
+        await appwrite.account.createEmailPasswordSession(
+          email,
+          password
+        );
+
+        user = await appwrite.account.get();
+      }
 
       const result = await api.execute("verifyMember", {
         userId: user.$id,
@@ -19,7 +35,9 @@
 
       if (result.status === "pending") {
         await appwrite.account.deleteSession("current");
-        throw new Error("Your account is awaiting administrator approval.");
+        throw new Error(
+          "Your account is awaiting administrator approval."
+        );
       }
 
       if (result.status === "suspended") {
@@ -28,6 +46,7 @@
       }
 
       if (!result.member) {
+        await appwrite.account.deleteSession("current");
         throw new Error("Your account could not be verified.");
       }
 
@@ -49,6 +68,8 @@
   async function logout() {
     try {
       await api.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
     } finally {
       sessionStorage.removeItem("shopmaster-member");
       location.href = "index.html";
@@ -71,6 +92,7 @@
 
     if (form.id === "admin-login-form") {
       event.preventDefault();
+
       login(
         form.email.value.trim(),
         form.password.value,
@@ -80,6 +102,7 @@
 
     if (form.id === "employee-login-form") {
       event.preventDefault();
+
       login(
         form.email.value.trim(),
         form.password.value,
@@ -88,26 +111,27 @@
     }
   });
 
-  
-document.addEventListener("click", event => {
-  const toggle = event.target.closest("[data-password-toggle]");
+  document.addEventListener("click", event => {
+    const toggle = event.target.closest("[data-password-toggle]");
 
-  if (toggle) {
-    const selector = toggle.dataset.passwordToggle;
-    const input = document.querySelector(selector);
+    if (toggle) {
+      const input = document.querySelector(
+        toggle.dataset.passwordToggle
+      );
 
-    if (input) {
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      toggle.textContent = show ? "Hide password" : "Show password";
+      if (input) {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        toggle.textContent = show
+          ? "Hide password"
+          : "Show password";
+      }
     }
-  }
 
-  if (event.target.closest("[data-logout]")) {
-    logout();
-  }
-});
-
+    if (event.target.closest("[data-logout]")) {
+      logout();
+    }
+  });
 
   window.ShopMasterAuth = { login, logout };
 })();
