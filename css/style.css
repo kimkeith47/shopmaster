@@ -1054,4 +1054,45 @@ body::after {
     text-decoration: underline;
 }
 
+/* EMPLOYEE LOGIN — SMOKY GLASS */
+
+#employee-login-form {
+    display: grid;
+    gap: 17px;
+}
+
+#employee-login-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#employee-login-form label {
+    color: #39445f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#employee-login-form .input {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+#employee-login-form [data-password-toggle] {
+    align-self: flex-end;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+#employee-login-form .btn-primary {
+    min-height: 51px;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
 
