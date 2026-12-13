@@ -824,4 +824,122 @@ body::after {
     }
 }
 
+/* SHOPMASTER SIGNUP FROSTED GLASS */
+
+.page-container {
+    position: relative;
+    z-index: 1;
+    padding-top: 45px;
+    padding-bottom: 45px;
+}
+
+.page-container > .card {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    border-radius: 26px;
+
+    background: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+
+    border: 1px solid rgba(255, 255, 255, 0.8);
+
+    box-shadow:
+        0 20px 65px rgba(70, 50, 120, 0.12),
+        inset 0 1px 1px rgba(255,255,255,.8);
+
+    animation: signupAppear .8s ease both;
+}
+
+@keyframes signupAppear {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Signup heading */
+.page-container > .card h2 {
+    color: #293653;
+    font-size: 26px;
+    font-weight: 750;
+    letter-spacing: -.6px;
+}
+
+/* Form spacing */
+#admin-register-form {
+    display: grid;
+    gap: 15px;
+}
+
+#admin-register-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#admin-register-form label {
+    color: #39445f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Glass inputs */
+#admin-register-form .input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 13px;
+
+    color: #293653;
+    background: rgba(255,255,255,.62);
+    border: 1px solid rgba(139,92,246,.19);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+#admin-register-form .input:focus {
+    border-color: #9872ed;
+    box-shadow: 0 0 0 4px rgba(139,92,246,.12);
+}
+
+/* Create account button */
+#admin-register-form .btn-primary {
+    min-height: 50px;
+    border-radius: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    box-shadow: 0 8px 22px rgba(139,92,246,.22);
+}
+
+#admin-register-form .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 28px rgba(139,92,246,.3);
+}
+
+/* Signup link */
+.page-container > .card a {
+    color: #8055d8;
+    font-weight: 700;
+}
+
+/* Small screens */
+@media(max-width:600px) {
+    .page-container {
+        padding: 22px 15px;
+    }
+
+    .page-container > .card {
+        padding: 23px 18px;
+        border-radius: 21px;
+    }
+}
+
+
 
