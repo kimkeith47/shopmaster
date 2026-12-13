@@ -11,7 +11,9 @@ const DATABASE_ID = "6b1afb670019b078e161";
 
 const COLLECTIONS = {
   shops: "6b1afcf100098fa60cd0",
-  members: "6b1b0276001d966453e3"
+  members: "6b1b0276001d966453e3",
+  employeeActivity: "6b1b056f002c3dc25316",
+  notifications: "6b1b14bf00085dd54e63"
 };
 
 export default async ({ req, res, log, error }) => {
@@ -121,9 +123,7 @@ export default async ({ req, res, log, error }) => {
             gender,
             role: "admin",
             status: "active",
-            permissions: JSON.stringify({
-              all: true
-            })
+            permissions: JSON.stringify({ all: true })
           }
         );
 
@@ -134,7 +134,6 @@ export default async ({ req, res, log, error }) => {
         });
 
       } catch (creationError) {
-        // Avoid leaving an orphaned account if shop setup fails.
         try {
           await users.delete(user.$id);
         } catch (cleanupError) {
@@ -288,6 +287,135 @@ export default async ({ req, res, log, error }) => {
         success: true,
         status: member.status,
         member
+      });
+    }
+
+    // =================================
+    // RECORD EMPLOYEE LOGIN / LOGOUT
+    // =================================
+
+    if (operation === "recordEmployeeActivity") {
+      const callerId = req.headers["x-appwrite-user-id"];
+
+      if (!callerId) {
+        return reply({
+          success: false,
+          message: "Authentication required."
+        }, 401);
+      }
+
+      const { eventType, sessionId } = body;
+
+      if (
+        !["login", "logout"].includes(eventType) ||
+        !sessionId ||
+        typeof sessionId !== "string" ||
+        sessionId.length > 225
+      ) {
+        return reply({
+          success: false,
+          message: "Invalid activity details."
+        }, 400);
+      }
+
+      // Identify the member using the authenticated account.
+      const result = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTIONS.members,
+        [
+          Query.equal("userId", callerId),
+          Query.limit(1)
+        ]
+      );
+
+      if (!result.documents.length) {
+        return reply({
+          success: false,
+          message: "Member account not found."
+        }, 404);
+      }
+
+      const member = result.documents[0];
+
+      if (
+        member.role !== "employee" ||
+        member.status !== "active"
+      ) {
+        return reply({
+          success: false,
+          message: "Only active employees can record this activity."
+        }, 403);
+      }
+
+      // Record the activity in the employeeActivity collection.
+      const activity = await databases.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.employeeActivity,
+        ID.unique(),
+        {
+          shopId: member.shopId,
+          userId: member.userId,
+          memberId: member.$id,
+          employeeName: member.fullName,
+          employeeCode: member.employeeCode || "—",
+          eventType,
+          sessionId
+        }
+      );
+
+      // Find active administrators of this employee's shop.
+      const admins = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTIONS.members,
+        [
+          Query.equal("shopId", member.shopId),
+          Query.equal("role", "admin"),
+          Query.equal("status", "active"),
+          Query.limit(100)
+        ]
+      );
+
+      const title = eventType === "login"
+        ? "Employee Login"
+        : "Employee Logout";
+
+      const message =
+        `${member.fullName} (${member.employeeCode || "No employee ID"}) ` +
+        (eventType === "login"
+          ? "has signed in."
+          : "has signed out.");
+
+      // Notify every active administrator in the same shop.
+      let notificationsCreated = 0;
+
+      for (const admin of admins.documents) {
+        await databases.createDocument(
+          DATABASE_ID,
+          COLLECTIONS.notifications,
+          ID.unique(),
+          {
+            shopId: member.shopId,
+            title,
+            message,
+            notificationType: `employee_${eventType}`,
+            isRead: false,
+            relatedId: member.$id,
+            userId: admin.userId
+          }
+        );
+
+        notificationsCreated++;
+      }
+
+      log(
+        `Employee ${eventType} recorded for member ${member.$id}.`
+      );
+
+      return reply({
+        success: true,
+        message: "Employee activity recorded.",
+        activityId: activity.$id,
+        notificationsCreated
       });
     }
 
