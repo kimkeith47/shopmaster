@@ -557,3 +557,63 @@ select:focus-visible {
   }
 }
 
+/* =====================================
+   SHOPMASTER — POP-UP NAVIGATION
+===================================== */
+
+.bottom-nav {
+  padding: 13px 8px;
+  overflow: visible;
+}
+
+.bottom-nav a {
+  position: relative;
+  min-width: 52px;
+  padding: 8px 10px;
+  border-radius: 15px;
+  transition: transform .3s ease, color .3s ease,
+              background .3s ease, box-shadow .3s ease;
+}
+
+.bottom-nav a.active {
+  color: #fff;
+  background: linear-gradient(135deg, #a45cff, #7040d5);
+  transform: translateY(-12px) scale(1.12);
+  box-shadow: 0 8px 22px rgba(155, 92, 255, .5);
+}
+
+.bottom-nav a.active i,
+.bottom-nav a.active svg {
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.6));
+  animation: navPop .35s ease;
+}
+
+.bottom-nav a:hover {
+  transform: translateY(-5px);
+  color: #d5b5ff;
+}
+
+.bottom-nav a.active:hover {
+  transform: translateY(-12px) scale(1.12);
+}
+
+.bottom-nav a span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+@keyframes navPop {
+  0% { transform: scale(.7); }
+  65% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Touch feedback */
+.bottom-nav a:active {
+  transform: scale(.9);
+}
+
+.bottom-nav a.active:active {
+  transform: translateY(-9px) scale(1.05);
+}
+
