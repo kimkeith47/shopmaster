@@ -617,3 +617,90 @@ select:focus-visible {
   transform: translateY(-9px) scale(1.05);
 }
 
+/* SHOPMASTER — WHITE & PURPLE GLASS THEME */
+
+:root {
+  --bg: #f5f1fc;
+  --bg-secondary: #eee7fa;
+  --surface: rgba(255, 255, 255, 0.58);
+  --surface-light: rgba(255, 255, 255, 0.38);
+
+  --primary: #9148ed;
+  --primary-light: #bd91ff;
+  --secondary: #7040c8;
+  --accent: #a66bfa;
+
+  --text: #291544;
+  --muted: #78668f;
+
+  --border: rgba(145, 72, 237, 0.18);
+  --shadow: 0 12px 35px rgba(95, 49, 150, 0.12);
+}
+
+/* TRANSPARENT WHITE BACKGROUND */
+
+body {
+  background:
+    radial-gradient(circle at 10% 10%,
+      rgba(183, 137, 255, .24), transparent 35%),
+    radial-gradient(circle at 90% 80%,
+      rgba(139, 79, 224, .16), transparent 35%),
+    linear-gradient(135deg, #ffffff, #f1eafa);
+  color: var(--text);
+}
+
+/* TRANSPARENT PURPLE GLASS CARDS */
+
+.card,
+.dashboard-card,
+.stat-card,
+.panel,
+.auth-card,
+.modal-content {
+  background: rgba(133, 76, 205, 0.10);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(145, 72, 237, .22);
+  box-shadow: 0 12px 35px rgba(100, 55, 160, .10);
+  border-radius: 20px;
+}
+
+/* PURPLE GLASS NAVIGATION */
+
+.bottom-nav {
+  background: rgba(255, 255, 255, .65);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(145, 72, 237, .2);
+  box-shadow: 0 10px 35px rgba(100, 55, 160, .16);
+}
+
+/* TRANSPARENT PURPLE INPUTS */
+
+input,
+select,
+textarea {
+  background: rgba(255, 255, 255, .48);
+  color: #291544;
+  border: 1px solid rgba(145, 72, 237, .22);
+}
+
+/* PURPLE GRADIENT BUTTONS */
+
+.btn,
+button.primary {
+  background: linear-gradient(135deg, #a65af5, #7138c8);
+  color: white;
+  box-shadow: 0 7px 22px rgba(125, 63, 205, .24);
+}
+
+/* PURPLE GLASS HOVER */
+
+.card:hover,
+.stat-card:hover,
+.dashboard-card:hover {
+  background: rgba(145, 72, 237, .16);
+  border-color: rgba(145, 72, 237, .45);
+  box-shadow: 0 16px 38px rgba(125, 63, 205, .17);
+}
+
