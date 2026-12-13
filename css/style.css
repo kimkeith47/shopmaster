@@ -999,4 +999,59 @@ body::after {
     border-radius: 14px;
 }
 
+/* ADMIN LOGIN — SMOKY GLASS DESIGN */
+
+#admin-login-form {
+    display: grid;
+    gap: 17px;
+}
+
+#admin-login-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#admin-login-form label {
+    color: #39445f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#admin-login-form .input {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+#admin-login-form [data-password-toggle] {
+    align-self: flex-end;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+#admin-login-form .btn-primary {
+    min-height: 51px;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+.page-container > .card {
+    animation: signupAppear .8s ease both;
+}
+
+.page-container > .card a {
+    color: #8055d8;
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.page-container > .card a:hover {
+    text-decoration: underline;
+}
+
 
