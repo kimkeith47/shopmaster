@@ -941,5 +941,32 @@ body::after {
     }
 }
 
+.password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-field .input {
+    padding-right: 65px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    border: none;
+    background: transparent;
+    color: #8055d8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.password-toggle:hover {
+    transform: scale(1.05);
+    box-shadow: none;
+}
+
 
 
