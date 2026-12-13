@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .sales-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+    .product-result,.cart-row{width:100%;display:flex;align-items:center;
+      justify-content:space-between;gap:12px;padding:14px;margin:8px 0;
+      background:var(--surface-2);color:var(--text);
+      border:1px solid var(--border);border-radius:12px;text-align:left}
+    .product-result small,.cart-row small{display:block;color:var(--muted);margin-top:5px}
+    .cart-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .cart-controls button{background:var(--surface);color:var(--gold);
+      border:1px solid var(--border);border-radius:8px;padding:7px 11px}
+    .total-line{display:flex;justify-content:space-between;padding:12px 0}
+    @media(max-width:750px){.sales-grid{grid-template-columns:1fr}}
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/sales.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container">
+  <h2>New Sale</h2>
+  <p class="muted" style="margin:8px 0 20px">Create a customer transaction.</p>
+
+  <div class="sales-grid">
+    <section class="card">
+      <h3 class="card-title">Find Products</h3>
+      <input class="input" id="product-search"
+        placeholder="Search product name...">
+      <div id="product-results" style="margin-top:15px">
+        Loading products...
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title">Shopping Cart</h3>
+      <div id="cart-items">
+        <p class="muted">Your cart is empty.</p>
+      </div>
+
+      <div class="total-line">
+        <strong>Total</strong>
+        <strong class="gold" id="sale-total">UGX 0</strong>
+      </div>
+
+      <div class="form-group">
+        <label for="payment-method">Payment method</label>
+        <select id="payment-method">
+          <option value="">Select payment method</option>
+          <option value="cash">Cash</option>
+          <option value="mobile_money">Mobile Money</option>
+          <option value="airtel_money">Airtel Money</option>
+          <option value="visa">Visa</option>
+          <option value="mastercard">Mastercard</option>
+          <option value="credit">Credit</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="amount-paid">Amount received (UGX)</label>
+        <input class="input" id="amount-paid" type="number"
+          min="0" inputmode="decimal" placeholder="Enter amount">
+      </div>
+
+      <div class="total-line">
+        <span class="muted">Change</span>
+        <strong id="sale-change">UGX 0</strong>
+      </div>
+
+      <button class="btn btn-primary" id="complete-sale"
+        style="width:100%" disabled>Complete Sale</button>
+    </section>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="employee-dashboard.html">⌂<span>Home</span></a>
+  <a href="inventory.html">▦<span>Products</span></a>
+  <a class="active" href="sales.html">＋<span>Sales</span></a>
+  <a href="employee-history.html">◷<span>History</span></a>
+  <a href="employee-profile.html">◎<span>Profile</span></a>
+</nav>
+</body>
+</html>
