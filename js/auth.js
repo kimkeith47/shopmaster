@@ -58,9 +58,17 @@
 
       // Record employee login.
       if (role === "employee") {
+        const sessionId = crypto.randomUUID();
+
+        sessionStorage.setItem(
+          "shopmaster-session-id",
+          sessionId
+        );
+
         try {
           await api.execute("recordEmployeeActivity", {
-            eventType: "login"
+            eventType: "login",
+            sessionId
           });
         } catch (activityError) {
           console.error(
@@ -88,9 +96,16 @@
     try {
       // Record employee logout before ending the session.
       if (member && member.role === "employee") {
-        await api.execute("recordEmployeeActivity", {
-          eventType: "logout"
-        });
+        const sessionId = sessionStorage.getItem(
+          "shopmaster-session-id"
+        );
+
+        if (sessionId) {
+          await api.execute("recordEmployeeActivity", {
+            eventType: "logout",
+            sessionId
+          });
+        }
       }
     } catch (activityError) {
       console.error(
@@ -105,6 +120,8 @@
       console.error("Logout error:", error);
     } finally {
       sessionStorage.removeItem("shopmaster-member");
+      sessionStorage.removeItem("shopmaster-session-id");
+
       location.href = "index.html";
     }
   }
