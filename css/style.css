@@ -1227,4 +1227,61 @@ body::after {
     }
 }
 
+/* ADMIN DASHBOARD WELCOME HEADER */
+
+.dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 24px;
+    margin-bottom: 22px;
+    border-radius: 24px;
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,.78),
+        rgba(226,218,255,.42),
+        rgba(218,235,255,.48)
+    );
+    border: 1px solid rgba(255,255,255,.9);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 12px 35px rgba(75,65,130,.09);
+}
+
+.dashboard-welcome h2 {
+    margin: 8px 0;
+    color: #293653;
+}
+
+.dashboard-welcome .muted {
+    color: #7d879a;
+}
+
+.welcome-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 19px;
+    color: white;
+    font-size: 28px;
+    background: linear-gradient(135deg,#8962df,#668be5);
+    box-shadow: 0 9px 22px rgba(120,90,210,.25);
+    animation: welcomeFloat 3s ease-in-out infinite;
+}
+
+@keyframes welcomeFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@media(max-width:480px) {
+    .dashboard-welcome {
+        padding: 19px;
+    }
+}
+
+
 
