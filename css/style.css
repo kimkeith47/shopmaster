@@ -1366,6 +1366,40 @@ body::after {
     transform: scale(.97);
 }
 
+/* RECENT SHOP ACTIVITY */
+
+.table-wrap {
+    border-radius: 16px;
+    background: rgba(255,255,255,.35);
+}
+
+.table-wrap table {
+    min-width: 430px;
+}
+
+.table-wrap tbody tr {
+    transition: background .2s ease;
+}
+
+.table-wrap tbody tr:hover {
+    background: rgba(137,98,223,.06);
+}
+
+.table-wrap td {
+    font-size: 13px;
+}
+
+.table-wrap tbody tr:last-child td {
+    border-bottom: none;
+}
+
+@media(max-width:480px) {
+    .table-wrap {
+        padding-bottom: 4px;
+    }
+}
+
+
 
 
 
