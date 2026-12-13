@@ -1283,5 +1283,53 @@ body::after {
     }
 }
 
+/* STATISTICS CARD REFINEMENT */
+
+.stats-grid .card {
+    position: relative;
+    overflow: hidden;
+    min-height: 125px;
+    padding: 20px;
+}
+
+.stats-grid .card::after {
+    content: "";
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    right: -30px;
+    top: -30px;
+    border-radius: 50%;
+    background: rgba(151, 123, 231, .10);
+    transition: transform .4s ease;
+}
+
+.stats-grid .card:hover::after {
+    transform: scale(1.5);
+}
+
+.stats-grid .card:nth-child(2)::after {
+    background: rgba(89, 170, 220, .12);
+}
+
+.stats-grid .card:nth-child(3)::after {
+    background: rgba(72, 190, 165, .12);
+}
+
+.stats-grid .card:nth-child(4)::after {
+    background: rgba(235, 180, 90, .14);
+}
+
+.stats-grid .card .muted {
+    font-size: 13px;
+    font-weight: 600;
+    color: #7d879a;
+}
+
+.stat-value {
+    position: relative;
+    z-index: 1;
+}
+
 
 
