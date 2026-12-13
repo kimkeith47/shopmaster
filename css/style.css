@@ -1114,4 +1114,117 @@ body::after {
     height: 16px;
 }
 
+/* =================================
+   SHOPMASTER ADMIN DASHBOARD
+================================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.stats-grid .card,
+.page-container > .card {
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(57, 69, 110, 0.08);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.stats-grid .card:hover,
+.page-container > .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 17px 38px rgba(90, 72, 150, 0.14);
+}
+
+.stat-value {
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 750;
+    color: #34436b;
+    margin-top: 10px;
+}
+
+.page-container > p:first-child {
+    color: #8964cf;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+.page-container > h2 {
+    color: #293653;
+    font-size: clamp(24px, 5vw, 34px);
+    margin-top: 8px;
+}
+
+.card-title {
+    color: #34436b;
+    margin-bottom: 18px;
+}
+
+.page-container .btn {
+    border-radius: 13px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.page-container .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(104, 79, 170, .16);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(120, 130, 160, .13);
+    color: #526079;
+}
+
+.table-wrap th {
+    color: #7957bd;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.bottom-nav a {
+    transition: transform .25s ease, color .25s ease;
+}
+
+.bottom-nav a.active {
+    color: #8059d4;
+    transform: translateY(-5px);
+}
+
+@media (max-width: 700px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .page-container {
+        padding-bottom: 100px;
+    }
+}
+
+@media (max-width: 360px) {
+    .stats-grid {
+        gap: 8px;
+    }
+}
+
 
