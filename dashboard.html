@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/admin-dashboard.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container">
+  <p class="muted">SHOP ADMINISTRATION</p>
+  <h2>Welcome, <span data-member-name>Administrator</span></h2>
+
+  <section class="stats-grid" style="margin-top:22px">
+    <div class="card">
+      <p class="muted">Products</p>
+      <div class="stat-value" id="admin-products">—</div>
+    </div>
+    <div class="card">
+      <p class="muted">Employees</p>
+      <div class="stat-value" id="admin-employees">—</div>
+    </div>
+    <div class="card">
+      <p class="muted">Sales Today</p>
+      <div class="stat-value" id="admin-sales">—</div>
+    </div>
+    <div class="card">
+      <p class="muted">Revenue Today</p>
+      <div class="stat-value" id="admin-revenue">—</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <h3 class="card-title">Management</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+      <a class="btn btn-primary" href="inventory.html">Inventory</a>
+      <a class="btn btn-secondary" href="sales.html">Sales</a>
+      <a class="btn btn-secondary" href="employees.html">Employees</a>
+      <a class="btn btn-secondary" href="reports.html">Reports</a>
+      <a class="btn btn-secondary" href="notifications.html">Notifications</a>
+      <a class="btn btn-secondary" href="settings.html">Shop Settings</a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <h3 class="card-title">Recent Shop Activity</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Activity</th><th>Employee</th><th>Date</th></tr></thead>
+        <tbody id="admin-activity">
+          <tr><td colspan="3">Loading activity...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <button class="btn btn-secondary" data-logout style="margin-top:20px">
+    Logout
+  </button>
+</main>
+
+<nav class="bottom-nav">
+  <a class="active" href="dashboard.html">⌂<span>Home</span></a>
+  <a href="inventory.html">▦<span>Products</span></a>
+  <a href="sales.html">＋<span>Sales</span></a>
+  <a href="employees.html">♙<span>Team</span></a>
+  <a href="settings.html">⚙<span>Settings</span></a>
+</nav>
+</body>
+</html>
