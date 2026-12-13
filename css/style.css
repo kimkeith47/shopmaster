@@ -422,3 +422,138 @@ hr {
     display: none;
   }
 }
+
+/* =====================================
+   SHOPMASTER — INTERACTIVE HOVER EFFECTS
+===================================== */
+
+/* Buttons */
+button,
+.btn,
+a.btn {
+  transition: transform .25s ease,
+              box-shadow .25s ease,
+              background .25s ease;
+}
+
+button:hover,
+.btn:hover,
+a.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(155, 92, 255, .4);
+}
+
+/* Navigation links */
+.sidebar a,
+.bottom-nav a {
+  transition: all .25s ease;
+}
+
+.sidebar a:hover {
+  transform: translateX(5px);
+  background: linear-gradient(90deg, #9b5cff, #6335bd);
+  color: white;
+}
+
+.bottom-nav a:hover {
+  color: #d5b5ff;
+  transform: translateY(-4px);
+}
+
+/* Cards */
+.card,
+.stat-card,
+.dashboard-card,
+.panel {
+  transition: transform .3s ease,
+              box-shadow .3s ease,
+              border-color .3s ease;
+}
+
+.card:hover,
+.stat-card:hover,
+.dashboard-card:hover,
+.panel:hover {
+  transform: translateY(-5px);
+  border-color: rgba(189, 145, 255, .65);
+  box-shadow: 0 15px 35px rgba(120, 65, 210, .2);
+}
+
+/* Inputs */
+input,
+select,
+textarea {
+  transition: border-color .25s ease,
+              box-shadow .25s ease,
+              background .25s ease;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: rgba(189, 145, 255, .65);
+}
+
+/* Tables */
+tbody tr {
+  transition: background .2s ease;
+}
+
+tbody tr:hover {
+  background: rgba(155, 92, 255, .09);
+}
+
+/* Icons */
+.stat-icon,
+.icon-button {
+  transition: transform .25s ease,
+              box-shadow .25s ease;
+}
+
+.stat-icon:hover,
+.icon-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(155, 92, 255, .45);
+}
+
+/* Images and avatars */
+.profile-avatar {
+  transition: transform .3s ease,
+              box-shadow .3s ease;
+}
+
+.profile-avatar:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(155, 92, 255, .5);
+}
+
+/* Keyboard accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #bd91ff;
+  outline-offset: 3px;
+}
+
+/* Avoid hover movement on touchscreens */
+@media (hover: none) {
+  button:hover,
+  .btn:hover,
+  .card:hover,
+  .stat-card:hover,
+  .dashboard-card:hover {
+    transform: none;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
