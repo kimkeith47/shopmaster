@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/reports.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container">
+  <h2>Business Reports</h2>
+  <p class="muted" style="margin:8px 0 20px">Sales performance and payment summaries.</p>
+
+  <section class="stats-grid">
+    <div class="card"><p class="muted">Total Sales</p><div class="stat-value" id="report-count">—</div></div>
+    <div class="card"><p class="muted">Revenue</p><div class="stat-value" id="report-revenue">—</div></div>
+    <div class="card"><p class="muted">Cash</p><div class="stat-value" id="report-cash">—</div></div>
+    <div class="card"><p class="muted">Digital Payments</p><div class="stat-value" id="report-digital">—</div></div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <h3 class="card-title">Recent Transactions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Payment</th><th>Total</th></tr></thead>
+        <tbody id="report-list"><tr><td colspan="3">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html">⌂<span>Home</span></a>
+  <a href="inventory.html">▦<span>Products</span></a>
+  <a href="sales.html">＋<span>Sales</span></a>
+  <a href="employees.html">♙<span>Team</span></a>
+  <a class="active" href="reports.html">▤<span>Reports</span></a>
+</nav>
+</body>
+</html>
