@@ -11,7 +11,7 @@ const FILES = [
   "./employee-dashboard.html",
   "./inventory.html",
   "./sales.html",
-  "./employees.html",
+  "./employee.html",
   "./employee-history.html",
   "./employee-profile.html",
   "./reports.html",
