@@ -1331,5 +1331,41 @@ body::after {
     z-index: 1;
 }
 
+/* MANAGEMENT QUICK LINKS */
+
+.page-container > .card a.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 15px;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 14px;
+}
+
+.page-container > .card a.btn-secondary {
+    background: rgba(255,255,255,.68);
+    color: #526079;
+    border: 1px solid rgba(130,140,170,.18);
+}
+
+.page-container > .card a.btn-primary {
+    background: linear-gradient(120deg,#8961d8,#6f83df);
+    color: white;
+    border: 0;
+}
+
+.page-container > .card a.btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(100,80,160,.15);
+}
+
+.page-container > .card a.btn:active {
+    transform: scale(.97);
+}
+
+
 
 
