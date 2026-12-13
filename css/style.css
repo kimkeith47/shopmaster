@@ -1095,4 +1095,23 @@ body::after {
     font-weight: 700;
 }
 
+.remember-row {
+    margin: 2px 0 8px;
+}
+
+.remember-row label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #526079;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.remember-row input {
+    accent-color: #8960df;
+    width: 16px;
+    height: 16px;
+}
+
 
