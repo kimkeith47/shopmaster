@@ -88,11 +88,26 @@
     }
   });
 
-  document.addEventListener("click", event => {
-    if (event.target.closest("[data-logout]")) {
-      logout();
+  
+document.addEventListener("click", event => {
+  const toggle = event.target.closest("[data-password-toggle]");
+
+  if (toggle) {
+    const selector = toggle.dataset.passwordToggle;
+    const input = document.querySelector(selector);
+
+    if (input) {
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      toggle.textContent = show ? "Hide password" : "Show password";
     }
-  });
+  }
+
+  if (event.target.closest("[data-logout]")) {
+    logout();
+  }
+});
+
 
   window.ShopMasterAuth = { login, logout };
 })();
