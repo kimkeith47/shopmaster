@@ -969,4 +969,34 @@ body::after {
 }
 
 
+/* EMPLOYEE REGISTRATION REFINEMENTS */
+
+#employee-register-form {
+    display: grid;
+    gap: 15px;
+}
+
+#employee-register-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#employee-register-form label {
+    color: #39445f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#employee-register-form .input {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 13px;
+}
+
+#employee-register-form .btn-primary {
+    min-height: 50px;
+    border-radius: 14px;
+}
+
 
