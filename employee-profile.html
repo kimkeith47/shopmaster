@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/employee-profile.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container">
+  <h2>My Profile</h2>
+  <p class="muted" style="margin:8px 0 20px">Your employee account details.</p>
+
+  <section class="card">
+    <div class="form-group">
+      <label>Full name</label>
+      <input class="input" id="profile-name" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input class="input" id="profile-username" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input class="input" id="profile-email" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>Phone</label>
+      <input class="input" id="profile-phone" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>Employee ID</label>
+      <input class="input" id="profile-id" readonly>
+    </div>
+
+    <button class="btn btn-secondary" data-theme-toggle>
+      Switch Dark / Light Mode
+    </button>
+    <button class="btn btn-primary" data-logout style="margin-top:12px;width:100%">
+      Logout
+    </button>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a href="employee-dashboard.html">⌂<span>Home</span></a>
+  <a href="inventory.html">▦<span>Products</span></a>
+  <a href="sales.html">＋<span>Sales</span></a>
+  <a href="employee-history.html">◷<span>History</span></a>
+  <a class="active" href="employee-profile.html">◎<span>Profile</span></a>
+</nav>
+</body>
+</html>
