@@ -704,3 +704,124 @@ button.primary {
   box-shadow: 0 16px 38px rgba(125, 63, 205, .17);
 }
 
+/* =================================
+   SHOPMASTER MOVING SMOKE EFFECT
+   ================================= */
+
+body {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+    background: #f7f8fc;
+}
+
+/* Smoke layers */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 120vw;
+    height: 120vh;
+    top: -10vh;
+    left: -10vw;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(75px);
+    will-change: transform;
+}
+
+/* First flowing smoke */
+body::before {
+    background:
+        radial-gradient(ellipse at 25% 35%,
+            rgba(153, 102, 255, .38), transparent 42%),
+        radial-gradient(ellipse at 70% 60%,
+            rgba(110, 145, 255, .30), transparent 45%),
+        radial-gradient(ellipse at 45% 80%,
+            rgba(190, 145, 255, .25), transparent 40%);
+
+    animation: smokeFlowOne 20s ease-in-out infinite alternate;
+}
+
+/* Second flowing smoke */
+body::after {
+    background:
+        radial-gradient(ellipse at 70% 25%,
+            rgba(195, 160, 255, .32), transparent 43%),
+        radial-gradient(ellipse at 30% 70%,
+            rgba(80, 195, 185, .20), transparent 42%),
+        radial-gradient(ellipse at 85% 80%,
+            rgba(130, 115, 255, .25), transparent 40%);
+
+    animation: smokeFlowTwo 27s ease-in-out infinite alternate;
+}
+
+/* Smoke movement */
+@keyframes smokeFlowOne {
+    0% {
+        transform: translate(-5%, -3%) rotate(0deg) scale(1);
+    }
+
+    30% {
+        transform: translate(4%, 3%) rotate(12deg) scale(1.12);
+    }
+
+    65% {
+        transform: translate(-2%, 6%) rotate(-10deg) scale(1.06);
+    }
+
+    100% {
+        transform: translate(5%, -2%) rotate(15deg) scale(1.15);
+    }
+}
+
+@keyframes smokeFlowTwo {
+    0% {
+        transform: translate(4%, 5%) rotate(0deg) scale(1.1);
+    }
+
+    40% {
+        transform: translate(-5%, -3%) rotate(-15deg) scale(1);
+    }
+
+    75% {
+        transform: translate(3%, -5%) rotate(10deg) scale(1.14);
+    }
+
+    100% {
+        transform: translate(-4%, 4%) rotate(-12deg) scale(1.05);
+    }
+}
+
+/* Keep cards above the smoke */
+.glass-card,
+.auth-card,
+.signup-card,
+.dashboard-card {
+    position: relative;
+    background: rgba(255, 255, 255, .58);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, .75);
+    box-shadow: 0 15px 45px rgba(60, 45, 100, .09);
+}
+
+/* Mobile performance */
+@media (max-width: 600px) {
+    body::before,
+    body::after {
+        filter: blur(55px);
+        opacity: .8;
+    }
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none;
+    }
+}
+
+
