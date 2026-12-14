@@ -1,13 +1,11 @@
 
-/* =====================================
-   SHOPMASTER — API CONTROLLER
-===================================== */
+/* SHOPMASTER API CONTROLLER */
 
 (() => {
   const config = window.ShopMasterAppwrite;
 
   if (!config) {
-    console.error("ShopMaster Appwrite connection missing.");
+    console.error("Appwrite connection missing.");
     return;
   }
 
@@ -18,12 +16,22 @@
       false
     );
 
+    const body = response.responseBody;
+
+    if (!body || !body.trim()) {
+      console.error("Empty Appwrite response:", response);
+      throw new Error(
+        "Appwrite returned an empty response. Check function execution status and logs."
+      );
+    }
+
     let result;
 
     try {
-      result = JSON.parse(response.responseBody || "{}");
-    } catch {
-      throw new Error("Invalid server response.");
+      result = JSON.parse(body);
+    } catch (error) {
+      console.error("Invalid response:", body);
+      throw new Error("Appwrite returned invalid JSON.");
     }
 
     if (!result.success) {
@@ -36,32 +44,22 @@
   window.ShopMasterApi = {
     execute,
 
-    getCurrentUser() {
-      return config.account.get();
-    },
+    getCurrentUser: () => config.account.get(),
 
-    logout() {
-      return config.account.deleteSession("current");
-    },
+    logout: () => config.account.deleteSession("current"),
 
-    getCollection(collection, queries = []) {
-      return config.databases.listDocuments(
+    getCollection: (collection, queries = []) =>
+      config.databases.listDocuments(
         config.DATABASE_ID,
         config.COLLECTIONS[collection],
         queries
-      );
-    },
+      ),
 
-    createProduct(data) {
-      return execute("createProduct", data);
-    },
+    createProduct: data => execute("createProduct", data),
 
-    getProducts() {
-      return execute("getProducts");
-    },
+    getProducts: () => execute("getProducts"),
 
-    addStock(productId, quantity) {
-      return execute("addStock", { productId, quantity });
-    }
+    addStock: (productId, quantity) =>
+      execute("addStock", { productId, quantity })
   };
 })();
