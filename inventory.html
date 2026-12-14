@@ -4,29 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#f5f2ff">
 
   <title>Products & Inventory | ShopMaster</title>
 
   <link rel="stylesheet" href="css/style.css">
 
   <style>
-    .inventory-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
     .inventory-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
       margin-bottom: 18px;
-    }
-
-    .inventory-card h3 {
-      margin-bottom: 16px;
     }
 
     .inventory-form {
@@ -53,18 +43,6 @@
       min-width: 0;
     }
 
-    .inventory-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .inventory-actions button {
-      flex: 1;
-      min-width: 120px;
-    }
-
     .stock-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -82,13 +60,22 @@
     .summary-box strong {
       display: block;
       font-size: 19px;
-      color: var(--gold);
       margin-top: 7px;
     }
 
     .summary-box span {
       color: var(--muted);
       font-size: 12px;
+    }
+
+    .inventory-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .inventory-actions button {
+      flex: 1;
     }
 
     .table-wrap {
@@ -110,42 +97,17 @@
     }
 
     .inventory-table th {
-      color: var(--gold);
+      color: var(--muted);
       font-size: 12px;
     }
 
-    .barcode-panel {
-      border: 1px dashed var(--gold);
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-    }
-
-    .barcode-panel p {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 10px 0;
-    }
-
-    .gold-text {
-      color: var(--gold);
-    }
-
     @media(max-width:750px) {
-      .inventory-layout {
-        grid-template-columns: 1fr;
-      }
-
       .inventory-form {
         grid-template-columns: 1fr;
       }
 
       .inventory-form .full {
         grid-column: auto;
-      }
-
-      .stock-summary {
-        grid-template-columns: repeat(3, 1fr);
       }
 
       .summary-box {
@@ -159,6 +121,7 @@
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="js/appwrite.js"></script>
   <script src="js/api.js"></script>
   <script src="js/theme.js"></script>
@@ -177,12 +140,10 @@
 
   <h2>Products & Inventory</h2>
   <p class="muted" style="margin:8px 0 20px">
-    Manage products, stock and barcodes.
+    Manage products, quantities and barcodes.
   </p>
 
-  <!-- STOCK SUMMARY -->
   <section class="stock-summary">
-
     <div class="summary-box">
       <span>Total Products</span>
       <strong id="total-products">—</strong>
@@ -197,137 +158,97 @@
       <span>Archived Products</span>
       <strong id="archived-products">—</strong>
     </div>
-
   </section>
 
-  <div class="inventory-layout">
-
-    <!-- ADD PRODUCT -->
-    <section class="inventory-card">
-
-      <h3 class="card-title">Add New Product</h3>
-
-      <form id="product-form">
-
-        <div class="inventory-form">
-
-          <div class="full">
-            <label for="product-name">Product Name</label>
-            <input class="input" id="product-name"
-              name="productName" required
-              placeholder="e.g. Blue Pen">
-          </div>
-
-          <div>
-            <label for="product-unit">Unit of Measurement</label>
-            <select class="input" id="product-unit"
-              name="unitOfMeasurement" required>
-              <option value="">Select unit</option>
-              <option value="piece">Piece</option>
-              <option value="dozen">Dozen</option>
-              <option value="box">Box</option>
-              <option value="packet">Packet</option>
-              <option value="sachet">Sachet</option>
-              <option value="kg">Kilogram</option>
-              <option value="gram">Gram</option>
-              <option value="litre">Litre</option>
-              <option value="millilitre">Millilitre</option>
-              <option value="loaf">Loaf</option>
-              <option value="custom">Custom unit</option>
-            </select>
-          </div>
-
-          <div id="custom-unit-group" hidden>
-            <label for="custom-unit">Custom Unit</label>
-            <input class="input" id="custom-unit"
-              placeholder="Enter unit">
-          </div>
-
-          <div>
-            <label for="purchase-price">Purchase Price (UGX)</label>
-            <input class="input" id="purchase-price"
-              type="number" min="0" step="any"
-              required placeholder="0">
-          </div>
-
-          <div>
-            <label for="selling-price">Selling Price (UGX)</label>
-            <input class="input" id="selling-price"
-              type="number" min="0" step="any"
-              required placeholder="0">
-          </div>
-
-          <div class="full">
-            <label for="product-description">Description</label>
-            <textarea class="input" id="product-description"
-              name="description" rows="3"
-              placeholder="Optional product details"></textarea>
-          </div>
-
-        </div>
-
-        <div class="inventory-actions">
-          <button class="btn btn-primary" type="submit">
-            Save Product
-          </button>
-        </div>
-
-      </form>
-
-    </section>
-
-    <!-- ADD STOCK -->
-    <section class="inventory-card">
-
-      <h3 class="card-title">Add New Stock</h3>
-
-      <div class="form-group">
-        <label for="stock-product">Select Product</label>
-        <select class="input" id="stock-product">
-          <option value="">Select a product</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="stock-quantity">Quantity Received</label>
-        <input class="input" id="stock-quantity"
-          type="number" min="1" step="1"
-          inputmode="numeric" placeholder="Enter quantity">
-      </div>
-
-      <div class="barcode-panel">
-        <h3 class="gold-text">Stock Barcodes</h3>
-
-        <p>
-          Each physical stock unit will receive its own
-          unique barcode.
-        </p>
-
-        <p id="barcode-status">
-          No new stock batch has been created.
-        </p>
-
-        <button class="btn btn-primary"
-          id="add-stock-button" type="button">
-          Add Stock & Generate Barcodes
-        </button>
-
-        <button class="btn btn-secondary"
-          id="print-barcodes-button"
-          type="button" disabled
-          style="margin-top:10px;width:100%">
-          Print Barcodes
-        </button>
-
-      </div>
-
-    </section>
-
-  </div>
-
-  <!-- PRODUCT LIST -->
   <section class="inventory-card">
+    <h3 class="card-title">Add New Product</h3>
 
+    <form id="product-form">
+      <div class="inventory-form">
+
+        <div class="full">
+          <label for="product-name">Product Name</label>
+          <input class="input" id="product-name"
+            name="productName" required
+            placeholder="e.g. Blue Pen">
+        </div>
+
+        <div>
+          <label for="product-unit">Unit of Measurement</label>
+          <select class="input" id="product-unit" required>
+            <option value="">Select unit</option>
+            <option value="piece">Piece</option>
+            <option value="bottle">Bottle</option>
+            <option value="box">Box</option>
+            <option value="packet">Packet</option>
+            <option value="sachet">Sachet</option>
+            <option value="kg">Kilogram</option>
+            <option value="gram">Gram</option>
+            <option value="litre">Litre</option>
+            <option value="dozen">Dozen</option>
+            <option value="loaf">Loaf</option>
+            <option value="custom">Custom unit</option>
+          </select>
+        </div>
+
+        <div id="custom-unit-group" hidden>
+          <label for="custom-unit">Custom Unit</label>
+          <input class="input" id="custom-unit"
+            placeholder="Enter unit">
+        </div>
+
+        <div>
+          <label for="purchase-price">Buying Price (UGX)</label>
+          <input class="input" id="purchase-price"
+            type="number" min="0" step="any"
+            required placeholder="0">
+        </div>
+
+        <div>
+          <label for="selling-price">Selling Price (UGX)</label>
+          <input class="input" id="selling-price"
+            type="number" min="0" step="any"
+            required placeholder="0">
+        </div>
+
+        <div>
+          <label for="product-quantity">Quantity</label>
+          <input class="input" id="product-quantity"
+            type="number" min="0" step="1"
+            inputmode="numeric" required placeholder="0">
+        </div>
+
+        <div class="full">
+          <label for="product-description">Size / Description</label>
+          <textarea class="input" id="product-description"
+            rows="3" placeholder="Optional product details"></textarea>
+        </div>
+
+      </div>
+
+      <div class="inventory-actions">
+        <button class="btn btn-primary"
+          id="save-product-button" type="submit">
+          Save Product
+        </button>
+      </div>
+    </form>
+
+    <div style="margin-top:18px">
+      <p class="muted" id="barcode-status">
+        No new barcodes generated.
+      </p>
+
+      <button class="btn btn-secondary"
+        id="print-barcodes-button"
+        type="button" disabled
+        style="width:100%;margin-top:10px">
+        Print Barcodes
+      </button>
+    </div>
+  </section>
+
+  <section class="inventory-card">
     <h3 class="card-title">Product Inventory</h3>
 
     <input class="input" id="inventory-search"
@@ -336,30 +257,23 @@
       style="margin-bottom:16px">
 
     <div class="table-wrap">
-
       <table class="inventory-table">
-
         <thead>
           <tr>
             <th>Product</th>
-            <th>Purchase Price</th>
             <th>Selling Price</th>
             <th>Available</th>
             <th>Unit</th>
-            <th>Action</th>
           </tr>
         </thead>
 
         <tbody id="inventory-list">
           <tr>
-            <td colspan="6">Loading products...</td>
+            <td colspan="4">Loading products...</td>
           </tr>
         </tbody>
-
       </table>
-
     </div>
-
   </section>
 
 </main>
@@ -371,18 +285,6 @@
   <a href="employee-history.html">◷<span>History</span></a>
   <a href="employee-profile.html">◎<span>Profile</span></a>
 </nav>
-
-<script>
-  const unitSelect = document.getElementById("product-unit");
-  const customUnitGroup = document.getElementById("custom-unit-group");
-  const customUnitInput = document.getElementById("custom-unit");
-
-  unitSelect.addEventListener("change", () => {
-    const isCustom = unitSelect.value === "custom";
-    customUnitGroup.hidden = !isCustom;
-    customUnitInput.required = isCustom;
-  });
-</script>
 
 </body>
 </html>
