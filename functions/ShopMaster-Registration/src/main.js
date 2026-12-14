@@ -268,6 +268,32 @@ export default async ({ req, res, log, error }) => {
       return reply({ success: true, member, status: member.status });
     }
 
+    // GEMINI AI
+    if (operation === "gemini") {
+      const member = await getMember();
+
+      const prompt = body.prompt;
+
+      if (!prompt || typeof prompt !== "string") {
+        return reply({
+          success: false,
+          message: "Please provide a prompt."
+        }, 400);
+      }
+
+      const answer = await askGemini(
+        `You are ShopMaster AI, an assistant for shop ${member.shopId}. 
+         Help with inventory, sales and shop management.
+         User request: ${prompt}`
+      );
+
+      return reply({
+        success: true,
+        answer
+      });
+    }
+
+
     // ADD PRODUCT
     if (operation === "createProduct") {
       const member = await getMember();
@@ -470,3 +496,22 @@ export default async ({ req, res, log, error }) => {
     }, 500);
   }
 };
+
+async function askGemini(prompt) {
+  const apiKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Gemini API key is missing.");
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: prompt
+  });
+
+  return response.text || "No response from Gemini.";
+}
