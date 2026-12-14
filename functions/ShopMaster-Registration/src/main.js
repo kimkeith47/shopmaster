@@ -268,10 +268,10 @@ export default async ({ req, res, log, error }) => {
       return reply({ success: true, member, status: member.status });
     }
 
+    
     // GEMINI AI
     if (operation === "gemini") {
       const member = await getMember();
-
       const prompt = body.prompt;
 
       if (!prompt || typeof prompt !== "string") {
@@ -282,16 +282,18 @@ export default async ({ req, res, log, error }) => {
       }
 
       const answer = await askGemini(
-        `You are ShopMaster AI, an assistant for shop ${member.shopId}. 
-         Help with inventory, sales and shop management.
-         User request: ${prompt}`
+        `You are ShopMaster AI, an assistant for shop ${member.shopId}.
+        Help with inventory, sales and shop management.
+        User request: ${prompt}`
       );
 
       return reply({
         success: true,
-        answer
+        answer: answer
       });
     }
+
+
 
 
     // ADD PRODUCT
