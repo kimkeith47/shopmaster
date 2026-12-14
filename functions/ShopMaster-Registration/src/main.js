@@ -67,10 +67,14 @@ async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
 
 export default async ({ req, res, log, error }) => {
   try {
+    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
+    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID;
+    const apiKey = process.env.SHOPMASTER_API_KEY;
+
     const client = new Client()
-      .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
-      .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
-      .setKey(process.env.SHOPMASTER_API_KEY);
+      .setEndpoint(endpoint)
+      .setProject(projectId)
+      .setKey(apiKey);
 
     const users = new Users(client);
     const db = new Databases(client);
@@ -82,6 +86,7 @@ export default async ({ req, res, log, error }) => {
 
     const body = parsed.data;
     const { operation } = body;
+    log(`Operation=${operation || "none"} endpoint=${endpoint || "missing"} project=${projectId || "missing"}`);
 
     const reply = (data, code = 200) => res.json(data, code);
 
@@ -125,6 +130,7 @@ export default async ({ req, res, log, error }) => {
 
       const cleanEmail = email.trim().toLowerCase();
 
+      log("Checking existing username...");
       const existing = await db.listDocuments(
         DATABASE_ID, COLLECTIONS.members,
         [Query.equal("username", username.trim()), Query.limit(1)]
@@ -134,11 +140,13 @@ export default async ({ req, res, log, error }) => {
         return reply({ success: false, message: "Username already taken." }, 409);
       }
 
+      log("Creating Appwrite auth user...");
       const user = await users.create(
         ID.unique(), cleanEmail, phone.trim(), password, fullName.trim()
       );
 
       try {
+        log("Creating shop document...");
         const shop = await db.createDocument(
           DATABASE_ID, COLLECTIONS.shops, ID.unique(),
           {
@@ -154,6 +162,7 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
+        log("Creating member document...");
         await db.createDocument(
           DATABASE_ID, COLLECTIONS.members, ID.unique(),
           {
@@ -170,6 +179,7 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
+        log("Generating welcome message...");
         const welcomeMessage = await generateShopWelcomeMessage({
           shopName,
           fullName,
