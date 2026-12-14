@@ -1,4 +1,3 @@
-
 import {
   Client,
   Users,
@@ -6,6 +5,7 @@ import {
   ID,
   Query
 } from "node-appwrite";
+import { GoogleGenAI } from "@google/genai";
 
 const DATABASE_ID = "6b1afb670019b078e161";
 
@@ -17,6 +17,30 @@ const COLLECTIONS = {
   products: "6b1b0a110011adcd213d",
   stockUnits: "6b1b0c6f001305fcc245"
 };
+
+const ai = new GoogleGenAI({});
+
+async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
+  const safeShopName = shopName.trim();
+  const fallback = `Welcome to ShopMaster, ${safeShopName}! Your shop is ready to go.`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [
+        "Write a warm, friendly welcome message (2-3 sentences max) for a shop owner who just registered their shop on ShopMaster.",
+        "Keep it clear and encouraging without over-the-top hype.",
+        `Shop name: ${safeShopName}`,
+        `Owner name: ${fullName.trim()}`,
+        `Currency: ${currency || "UGX"}`
+      ].join("\n")
+    });
+
+    return response.text?.trim() || fallback;
+  } catch (err) {
+    return fallback;
+  }
+}
 
 export default async ({ req, res, log, error }) => {
   try {
@@ -117,7 +141,18 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
-        return reply({ success: true, message: "Shop registered.", shopId: shop.$id });
+        const welcomeMessage = await generateShopWelcomeMessage({
+          shopName,
+          fullName,
+          currency: shop.currency
+        });
+
+        return reply({
+          success: true,
+          message: "Shop registered.",
+          shopId: shop.$id,
+          welcomeMessage
+        });
       } catch (e) {
         await users.delete(user.$id).catch(() => {});
         throw e;
