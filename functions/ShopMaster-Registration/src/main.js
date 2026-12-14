@@ -497,43 +497,26 @@ export default async ({ req, res, log, error }) => {
   }
 };
 
-async function askGemini(prompt) {
-  const apiKey =
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_API_KEY;
+
+
+async function askGemini(prompt, error) {
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
-    throw new Error("Gemini API key is missing.");
+    throw new Error("GEMINI_API_KEY is missing.");
   }
 
   const ai = new GoogleGenAI({ apiKey });
 
-  
-async function askGemini(prompt) {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not available.");
-  }
-
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt
-    });
-
-    return response.text || "Gemini returned an empty response.";
-  } catch (err) {
-    error("Gemini API error: " + String(err));
-    throw new Error("Gemini request failed. Check function logs.");
-  }
-}
-
+  const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
     contents: prompt
   });
 
-  return response.text || "No response from Gemini.";
+  return response.text || "Gemini returned an empty response.";
 }
+const answer = await askGemini(
+User request: ${prompt}`
+);User request: ${prompt}`,
+  error
+);
