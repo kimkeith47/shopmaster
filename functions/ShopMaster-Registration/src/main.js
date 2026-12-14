@@ -430,3 +430,14 @@ export default async ({ req, res, log, error }) => {
     }, 500);
   }
 };
+function parseBody(req) {
+  const raw = req.body ?? req.bodyRaw ?? "";
+  if (typeof raw === "object" && raw !== null) {
+    return raw;
+  }
+  const text = String(raw).trim();
+  if (!text) {
+    return {};
+  }
+  return JSON.parse(text);
+}
