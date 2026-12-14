@@ -1,3 +1,4 @@
+
 import {
   Client,
   Users,
@@ -5,6 +6,7 @@ import {
   ID,
   Query
 } from "node-appwrite";
+
 import { GoogleGenAI } from "@google/genai";
 
 const DATABASE_ID = "6b1afb670019b078e161";
@@ -18,45 +20,79 @@ const COLLECTIONS = {
   stockUnits: "6b1b0c6f001305fcc245"
 };
 
+// REQUEST BODY
 function parseRequestBody(req) {
-  if (req.bodyJson && typeof req.bodyJson === "object") {
-    return { ok: true, data: req.bodyJson };
-  }
-
-  const raw = req.body ?? req.bodyRaw ?? "";
-  if (typeof raw === "object" && raw !== null) {
-    return { ok: true, data: raw };
-  }
-
-  const text = String(raw).trim();
-  if (!text) {
-    return { ok: true, data: {} };
-  }
-
   try {
-    return { ok: true, data: JSON.parse(text) };
+    if (req.bodyJson && typeof req.bodyJson === "object") {
+      return { ok: true, data: req.bodyJson };
+    }
+
+    const raw = req.bodyText || req.body || req.bodyRaw || "";
+
+    if (typeof raw === "object" && raw !== null) {
+      return { ok: true, data: raw };
+    }
+
+    if (!String(raw).trim()) {
+      return { ok: true, data: {} };
+    }
+
+    return {
+      ok: true,
+      data: JSON.parse(String(raw))
+    };
   } catch {
-    return { ok: false, message: "Invalid JSON request body." };
+    return {
+      ok: false,
+      message: "Invalid JSON request body."
+    };
   }
 }
 
-async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
-  const safeShopName = shopName.trim();
-  const fallback = `Welcome to ShopMaster, ${safeShopName}! Your shop is ready to go.`;
+// GEMINI AI
+async function askGemini(prompt, errorLogger) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is missing.");
+  }
 
   try {
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-    const ai = apiKey ? new GoogleGenAI({ apiKey }) : new GoogleGenAI({});
+    const ai = new GoogleGenAI({ apiKey });
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [
-        "Write a warm, friendly welcome message (2-3 sentences max) for a shop owner who just registered their shop on ShopMaster.",
-        "Keep it clear and encouraging without over-the-top hype.",
-        `Shop name: ${safeShopName}`,
-        `Owner name: ${fullName.trim()}`,
-        `Currency: ${currency || "UGX"}`
-      ].join("\n")
+      contents: prompt
+    });
+
+    return response.text || "Gemini returned an empty response.";
+  } catch (err) {
+    errorLogger("Gemini API error: " + String(err));
+    throw new Error("Gemini request failed. Check function logs.");
+  }
+}
+
+// SHOP WELCOME MESSAGE
+async function generateShopWelcomeMessage({
+  shopName,
+  fullName,
+  currency
+}) {
+  const fallback =
+    `Welcome to ShopMaster, ${shopName}! Your shop is ready to go.`;
+
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) return fallback;
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents:
+        `Write a friendly 2-3 sentence welcome message for ${fullName}, ` +
+        `who registered ${shopName} on ShopMaster. Currency: ${currency || "UGX"}.`
     });
 
     return response.text?.trim() || fallback;
@@ -65,11 +101,16 @@ async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
   }
 }
 
+// MAIN APPWRITE FUNCTION
 export default async ({ req, res, log, error }) => {
   try {
     const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
     const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID;
     const apiKey = process.env.SHOPMASTER_API_KEY;
+
+    if (!endpoint || !projectId || !apiKey) {
+      throw new Error("Appwrite server environment variables are missing.");
+    }
 
     const client = new Client()
       .setEndpoint(endpoint)
@@ -80,31 +121,48 @@ export default async ({ req, res, log, error }) => {
     const db = new Databases(client);
 
     const parsed = parseRequestBody(req);
+
     if (!parsed.ok) {
-      return res.json({ success: false, message: parsed.message }, 400);
+      return res.json({
+        success: false,
+        message: parsed.message
+      }, 400);
     }
 
     const body = parsed.data;
-    const { operation } = body;
-    log(`Operation=${operation || "none"} endpoint=${endpoint || "missing"} project=${projectId || "missing"}`);
+    const operation = body.operation;
 
     const reply = (data, code = 200) => res.json(data, code);
 
+    log("ShopMaster operation: " + (operation || "none"));
+
     if (!operation) {
-      return reply({ success: false, message: "Missing operation." }, 400);
+      return reply({
+        success: false,
+        message: "Missing operation."
+      }, 400);
     }
 
+    // AUTHENTICATED MEMBER
     async function getMember() {
       const userId = req.headers["x-appwrite-user-id"];
-      if (!userId) throw new Error("Authentication required.");
+
+      if (!userId) {
+        throw new Error("Authentication required.");
+      }
 
       const result = await db.listDocuments(
         DATABASE_ID,
         COLLECTIONS.members,
-        [Query.equal("userId", userId), Query.limit(1)]
+        [
+          Query.equal("userId", userId),
+          Query.limit(1)
+        ]
       );
 
-      if (!result.documents.length) throw new Error("Member not found.");
+      if (!result.documents.length) {
+        throw new Error("Member not found.");
+      }
 
       const member = result.documents[0];
 
@@ -118,37 +176,57 @@ export default async ({ req, res, log, error }) => {
     // ADMIN REGISTRATION
     if (operation === "registerAdmin") {
       const {
-        shopName, fullName, username,
-        email, phone, gender, password
+        shopName,
+        fullName,
+        username,
+        email,
+        phone,
+        gender,
+        password
       } = body;
 
-      if (!shopName || !fullName || !username ||
-          !email || !phone || !gender ||
-          !password || password.length < 8) {
-        return reply({ success: false, message: "Complete all required fields." }, 400);
+      if (
+        !shopName || !fullName || !username ||
+        !email || !phone || !gender ||
+        !password || password.length < 8
+      ) {
+        return reply({
+          success: false,
+          message: "Complete all required fields. Password must be at least 8 characters."
+        }, 400);
       }
 
       const cleanEmail = email.trim().toLowerCase();
 
-      log("Checking existing username...");
       const existing = await db.listDocuments(
-        DATABASE_ID, COLLECTIONS.members,
-        [Query.equal("username", username.trim()), Query.limit(1)]
+        DATABASE_ID,
+        COLLECTIONS.members,
+        [
+          Query.equal("username", username.trim()),
+          Query.limit(1)
+        ]
       );
 
       if (existing.documents.length) {
-        return reply({ success: false, message: "Username already taken." }, 409);
+        return reply({
+          success: false,
+          message: "Username already taken."
+        }, 409);
       }
 
-      log("Creating Appwrite auth user...");
       const user = await users.create(
-        ID.unique(), cleanEmail, phone.trim(), password, fullName.trim()
+        ID.unique(),
+        cleanEmail,
+        phone.trim(),
+        password,
+        fullName.trim()
       );
 
       try {
-        log("Creating shop document...");
         const shop = await db.createDocument(
-          DATABASE_ID, COLLECTIONS.shops, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.shops,
+          ID.unique(),
           {
             ownerId: user.$id,
             shopName: shopName.trim(),
@@ -162,9 +240,10 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
-        log("Creating member document...");
         await db.createDocument(
-          DATABASE_ID, COLLECTIONS.members, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.members,
+          ID.unique(),
           {
             userId: user.$id,
             shopId: shop.$id,
@@ -179,10 +258,9 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
-        log("Generating welcome message...");
         const welcomeMessage = await generateShopWelcomeMessage({
-          shopName,
-          fullName,
+          shopName: shopName.trim(),
+          fullName: fullName.trim(),
           currency: shop.currency
         });
 
@@ -192,50 +270,80 @@ export default async ({ req, res, log, error }) => {
           shopId: shop.$id,
           welcomeMessage
         });
-      } catch (e) {
+
+      } catch (err) {
         await users.delete(user.$id).catch(() => {});
-        throw e;
+        throw err;
       }
     }
 
     // EMPLOYEE REGISTRATION
     if (operation === "registerEmployee") {
       const {
-        shopId, fullName, username,
-        email, phone, gender, password
+        shopId,
+        fullName,
+        username,
+        email,
+        phone,
+        gender,
+        password
       } = body;
 
-      if (!shopId || !fullName || !username ||
-          !email || !phone || !gender ||
-          !password || password.length < 8) {
-        return reply({ success: false, message: "Complete all required fields." }, 400);
+      if (
+        !shopId || !fullName || !username ||
+        !email || !phone || !gender ||
+        !password || password.length < 8
+      ) {
+        return reply({
+          success: false,
+          message: "Complete all required fields. Password must be at least 8 characters."
+        }, 400);
       }
 
       const shop = await db.getDocument(
-        DATABASE_ID, COLLECTIONS.shops, shopId.trim()
+        DATABASE_ID,
+        COLLECTIONS.shops,
+        shopId.trim()
       );
 
       if (shop.status !== "active") {
-        return reply({ success: false, message: "Shop is inactive." }, 403);
+        return reply({
+          success: false,
+          message: "Shop is inactive."
+        }, 403);
       }
 
       const existing = await db.listDocuments(
-        DATABASE_ID, COLLECTIONS.members,
-        [Query.equal("username", username.trim()), Query.limit(1)]
+        DATABASE_ID,
+        COLLECTIONS.members,
+        [
+          Query.equal("username", username.trim()),
+          Query.limit(1)
+        ]
       );
 
       if (existing.documents.length) {
-        return reply({ success: false, message: "Username already taken." }, 409);
+        return reply({
+          success: false,
+          message: "Username already taken."
+        }, 409);
       }
 
       const cleanEmail = email.trim().toLowerCase();
+
       const user = await users.create(
-        ID.unique(), cleanEmail, phone.trim(), password, fullName.trim()
+        ID.unique(),
+        cleanEmail,
+        phone.trim(),
+        password,
+        fullName.trim()
       );
 
       try {
         await db.createDocument(
-          DATABASE_ID, COLLECTIONS.members, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.members,
+          ID.unique(),
           {
             userId: user.$id,
             shopId: shop.$id,
@@ -250,10 +358,14 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
-        return reply({ success: true, message: "Registration submitted for approval." });
-      } catch (e) {
+        return reply({
+          success: true,
+          message: "Registration submitted for approval."
+        });
+
+      } catch (err) {
         await users.delete(user.$id).catch(() => {});
-        throw e;
+        throw err;
       }
     }
 
@@ -262,13 +374,19 @@ export default async ({ req, res, log, error }) => {
       const member = await getMember();
 
       if (body.role && member.role !== body.role) {
-        return reply({ success: false, message: "Unauthorized role." }, 403);
+        return reply({
+          success: false,
+          message: "Unauthorized role."
+        }, 403);
       }
 
-      return reply({ success: true, member, status: member.status });
+      return reply({
+        success: true,
+        member,
+        status: member.status
+      });
     }
 
-    
     // GEMINI AI
     if (operation === "gemini") {
       const member = await getMember();
@@ -283,41 +401,52 @@ export default async ({ req, res, log, error }) => {
 
       const answer = await askGemini(
         `You are ShopMaster AI, an assistant for shop ${member.shopId}.
-        Help with inventory, sales and shop management.
-        User request: ${prompt}`
+Help with inventory, sales and shop management.
+User request: ${prompt}`,
+        error
       );
 
       return reply({
         success: true,
-        answer: answer
+        answer
       });
     }
 
-
-
-
-    // ADD PRODUCT
+    // CREATE PRODUCT
     if (operation === "createProduct") {
       const member = await getMember();
 
       const {
-        productName, unit, description,
-        buyingPrice, sellingPrice, quantity
+        productName,
+        unit,
+        description,
+        buyingPrice,
+        sellingPrice,
+        quantity
       } = body;
 
       const qty = Number(quantity);
       const buying = Number(buyingPrice);
       const selling = Number(sellingPrice);
 
-      if (!productName?.trim() || !unit ||
-          !Number.isFinite(qty) || !Number.isInteger(qty) ||
-          qty < 0 || !Number.isFinite(buying) ||
-          !Number.isFinite(selling) || buying < 0 || selling < 0) {
-        return reply({ success: false, message: "Invalid product details." }, 400);
+      if (
+        !productName?.trim() || !unit ||
+        !Number.isFinite(qty) ||
+        !Number.isInteger(qty) || qty < 0 ||
+        !Number.isFinite(buying) ||
+        !Number.isFinite(selling) ||
+        buying < 0 || selling < 0
+      ) {
+        return reply({
+          success: false,
+          message: "Invalid product details."
+        }, 400);
       }
 
       const product = await db.createDocument(
-        DATABASE_ID, COLLECTIONS.products, ID.unique(),
+        DATABASE_ID,
+        COLLECTIONS.products,
+        ID.unique(),
         {
           shopId: member.shopId,
           productName: productName.trim(),
@@ -336,7 +465,9 @@ export default async ({ req, res, log, error }) => {
         const barcode = ID.unique();
 
         await db.createDocument(
-          DATABASE_ID, COLLECTIONS.stockUnits, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.stockUnits,
+          ID.unique(),
           {
             shopId: member.shopId,
             productId: product.$id,
@@ -351,7 +482,9 @@ export default async ({ req, res, log, error }) => {
 
       if (qty > 0) {
         await db.updateDocument(
-          DATABASE_ID, COLLECTIONS.products, product.$id,
+          DATABASE_ID,
+          COLLECTIONS.products,
+          product.$id,
           { quantity: qty }
         );
       }
@@ -379,7 +512,10 @@ export default async ({ req, res, log, error }) => {
         ]
       );
 
-      return reply({ success: true, products: result.documents });
+      return reply({
+        success: true,
+        products: result.documents
+      });
     }
 
     // ADD MORE STOCK
@@ -390,15 +526,23 @@ export default async ({ req, res, log, error }) => {
       const qty = Number(quantity);
 
       if (!productId || !Number.isInteger(qty) || qty < 1) {
-        return reply({ success: false, message: "Invalid stock quantity." }, 400);
+        return reply({
+          success: false,
+          message: "Invalid stock quantity."
+        }, 400);
       }
 
       const product = await db.getDocument(
-        DATABASE_ID, COLLECTIONS.products, productId
+        DATABASE_ID,
+        COLLECTIONS.products,
+        productId
       );
 
       if (product.shopId !== member.shopId) {
-        return reply({ success: false, message: "Product not found in your shop." }, 403);
+        return reply({
+          success: false,
+          message: "Product not found in your shop."
+        }, 403);
       }
 
       const barcodes = [];
@@ -407,7 +551,9 @@ export default async ({ req, res, log, error }) => {
         const barcode = ID.unique();
 
         await db.createDocument(
-          DATABASE_ID, COLLECTIONS.stockUnits, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.stockUnits,
+          ID.unique(),
           {
             shopId: member.shopId,
             productId,
@@ -421,8 +567,12 @@ export default async ({ req, res, log, error }) => {
       }
 
       await db.updateDocument(
-        DATABASE_ID, COLLECTIONS.products, productId,
-        { quantity: Number(product.quantity || 0) + qty }
+        DATABASE_ID,
+        COLLECTIONS.products,
+        productId,
+        {
+          quantity: Number(product.quantity || 0) + qty
+        }
       );
 
       return reply({
@@ -439,15 +589,23 @@ export default async ({ req, res, log, error }) => {
 
       const { eventType, sessionId } = body;
 
-      if (member.role !== "employee" ||
-          !["login", "logout"].includes(eventType) ||
-          !sessionId || typeof sessionId !== "string" ||
-          sessionId.length > 225) {
-        return reply({ success: false, message: "Invalid activity details." }, 400);
+      if (
+        member.role !== "employee" ||
+        !["login", "logout"].includes(eventType) ||
+        !sessionId ||
+        typeof sessionId !== "string" ||
+        sessionId.length > 225
+      ) {
+        return reply({
+          success: false,
+          message: "Invalid activity details."
+        }, 400);
       }
 
       const activity = await db.createDocument(
-        DATABASE_ID, COLLECTIONS.employeeActivity, ID.unique(),
+        DATABASE_ID,
+        COLLECTIONS.employeeActivity,
+        ID.unique(),
         {
           shopId: member.shopId,
           userId: member.userId,
@@ -460,7 +618,8 @@ export default async ({ req, res, log, error }) => {
       );
 
       const admins = await db.listDocuments(
-        DATABASE_ID, COLLECTIONS.members,
+        DATABASE_ID,
+        COLLECTIONS.members,
         [
           Query.equal("shopId", member.shopId),
           Query.equal("role", "admin"),
@@ -471,11 +630,17 @@ export default async ({ req, res, log, error }) => {
 
       for (const admin of admins.documents) {
         await db.createDocument(
-          DATABASE_ID, COLLECTIONS.notifications, ID.unique(),
+          DATABASE_ID,
+          COLLECTIONS.notifications,
+          ID.unique(),
           {
             shopId: member.shopId,
-            title: eventType === "login" ? "Employee Login" : "Employee Logout",
-            message: `${member.fullName} has ${eventType === "login" ? "signed in." : "signed out."}`,
+            title: eventType === "login"
+              ? "Employee Login"
+              : "Employee Logout",
+            message: `${member.fullName} has ${
+              eventType === "login" ? "signed in." : "signed out."
+            }`,
             notificationType: `employee_${eventType}`,
             isRead: false,
             relatedId: member.$id,
@@ -484,41 +649,24 @@ export default async ({ req, res, log, error }) => {
         );
       }
 
-      return reply({ success: true, activityId: activity.$id });
+      return reply({
+        success: true,
+        activityId: activity.$id
+      });
     }
 
-    log(`Unknown operation received: ${operation}`);
-    return reply({ success: false, message: "Unknown operation: " + operation }, 400);
+    // UNKNOWN OPERATION
+    return reply({
+      success: false,
+      message: "Unknown operation: " + operation
+    }, 400);
 
   } catch (err) {
-    error("ShopMaster backend error: " + err.message);
+    error("ShopMaster backend error: " + String(err));
+
     return res.json({
       success: false,
       message: err.message || "Server error."
     }, 500);
   }
 };
-
-
-
-async function askGemini(prompt, error) {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is missing.");
-  }
-
-  const ai = new GoogleGenAI({ apiKey });
-
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: prompt
-  });
-
-  return response.text || "Gemini returned an empty response.";
-}
-const answer = await askGemini(
-User request: ${prompt}`
-);User request: ${prompt}`,
-  error
-);
