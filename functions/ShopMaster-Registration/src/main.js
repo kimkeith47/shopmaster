@@ -18,13 +18,36 @@ const COLLECTIONS = {
   stockUnits: "6b1b0c6f001305fcc245"
 };
 
-const ai = new GoogleGenAI({});
+function parseRequestBody(req) {
+  if (req.bodyJson && typeof req.bodyJson === "object") {
+    return { ok: true, data: req.bodyJson };
+  }
+
+  const raw = req.body ?? req.bodyRaw ?? "";
+  if (typeof raw === "object" && raw !== null) {
+    return { ok: true, data: raw };
+  }
+
+  const text = String(raw).trim();
+  if (!text) {
+    return { ok: true, data: {} };
+  }
+
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch {
+    return { ok: false, message: "Invalid JSON request body." };
+  }
+}
 
 async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
   const safeShopName = shopName.trim();
   const fallback = `Welcome to ShopMaster, ${safeShopName}! Your shop is ready to go.`;
 
   try {
+    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    const ai = apiKey ? new GoogleGenAI({ apiKey }) : new GoogleGenAI({});
+
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: [
@@ -37,7 +60,7 @@ async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
     });
 
     return response.text?.trim() || fallback;
-  } catch (err) {
+  } catch {
     return fallback;
   }
 }
@@ -51,7 +74,13 @@ export default async ({ req, res, log, error }) => {
 
     const users = new Users(client);
     const db = new Databases(client);
-    const body = req.bodyJson || {};
+
+    const parsed = parseRequestBody(req);
+    if (!parsed.ok) {
+      return res.json({ success: false, message: parsed.message }, 400);
+    }
+
+    const body = parsed.data;
     const { operation } = body;
 
     const reply = (data, code = 200) => res.json(data, code);
@@ -420,6 +449,7 @@ export default async ({ req, res, log, error }) => {
       return reply({ success: true, activityId: activity.$id });
     }
 
+    log(`Unknown operation received: ${operation}`);
     return reply({ success: false, message: "Unknown operation: " + operation }, 400);
 
   } catch (err) {
@@ -430,14 +460,3 @@ export default async ({ req, res, log, error }) => {
     }, 500);
   }
 };
-function parseBody(req) {
-  const raw = req.body ?? req.bodyRaw ?? "";
-  if (typeof raw === "object" && raw !== null) {
-    return raw;
-  }
-  const text = String(raw).trim();
-  if (!text) {
-    return {};
-  }
-  return JSON.parse(text);
-}
