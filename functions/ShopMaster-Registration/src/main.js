@@ -68,7 +68,7 @@ error("Starting Gemini API request...");
 
     return response.text || "Gemini returned an empty response.";
   } catch (err) {
-    errorLogger("Gemini API error: " + String(err));
+    error("Gemini API error: " + (err.stack || String(err)));
     throw new Error("Gemini request failed. Check function logs.");
   }
 }
