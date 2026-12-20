@@ -1,5 +1,4 @@
 SHOPMASTER
-
 ========== 
 
 FRONTEND FILES
