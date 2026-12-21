@@ -6,7 +6,7 @@
   const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
   const PROJECT_ID = "6b1af8c1001d3a774a33";
   const DATABASE_ID = "6b1afb670019b078e161";
-  const FUNCTION_ID = "6b1bb960002e0c6c1cf7";
+  const FUNCTION_ID = "6b1f7f0100049ac52065";
 
   const COLLECTIONS = {
     shops: "6b1afcf100098fa60cd0",

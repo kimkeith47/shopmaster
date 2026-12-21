@@ -9,9 +9,6 @@
     return;
   }
 
-  // NEW APPWRITE FUNCTION ID
-  config.FUNCTION_ID = "6b1f7f0100049ac52065";
-
   async function execute(operation, data = {}) {
     const response = await config.functions.createExecution(
       config.FUNCTION_ID,
