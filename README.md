@@ -56,7 +56,7 @@ APPWRITE:
 Endpoint: https://fra.cloud.appwrite.io/v1
 Project: 6b1af8c1001d3a774a33
 Database: 6b1afb670019b078e161
-Function:
+Function: 6b1f7f0100049ac52065
 
 IMPORTANT:
 Do not put the Appwrite API key in frontend JavaScript.
