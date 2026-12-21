@@ -105,12 +105,16 @@ async function generateShopWelcomeMessage({
 // MAIN APPWRITE FUNCTION
 export default async ({ req, res, log, error }) => {
   try {
-    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
-    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID;
+    const endpoint =
+      process.env.APPWRITE_FUNCTION_API_ENDPOINT ||
+      "https://fra.cloud.appwrite.io/v1";
+    const projectId =
+      process.env.APPWRITE_FUNCTION_PROJECT_ID ||
+      "6b1af8c1001d3a774a33";
     const apiKey = process.env.SHOPMASTER_API_KEY;
 
-    if (!endpoint || !projectId || !apiKey) {
-      throw new Error("Appwrite server environment variables are missing.");
+    if (!apiKey) {
+      throw new Error("SHOPMASTER_API_KEY is missing.");
     }
 
     const client = new Client()
@@ -663,7 +667,10 @@ User request: ${prompt}`,
     }, 400);
 
   } catch (err) {
-    error("ShopMaster backend error: " + String(err));
+    error(
+      "ShopMaster backend error: " +
+      (err?.stack || err?.cause?.stack || String(err))
+    );
 
     return res.json({
       success: false,
