@@ -1,14 +1,7 @@
-
-import {
-  Client,
-  Users,
-  Databases,
-  ID,
-  Query
-} from "node-appwrite";
-
+import { Client, Users, Databases, ID, Query } from "node-appwrite";
 import { GoogleGenAI } from "@google/genai";
 
+const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const DATABASE_ID = "6b1afb670019b078e161";
 
 const COLLECTIONS = {
@@ -37,16 +30,18 @@ function parseRequestBody(req) {
       return { ok: true, data: {} };
     }
 
-    return {
-      ok: true,
-      data: JSON.parse(String(raw))
-    };
+    return { ok: true, data: JSON.parse(String(raw)) };
   } catch {
-    return {
-      ok: false,
-      message: "Invalid JSON request body."
-    };
+    return { ok: false, message: "Invalid JSON request body." };
   }
+}
+
+// PHONE NUMBER: converts 07... or 256... to +256...
+function formatPhone(phone) {
+  return String(phone)
+    .replace(/[\s\-()]/g, "")
+    .replace(/^0/, "+256")
+    .replace(/^256/, "+256");
 }
 
 // GEMINI AI
@@ -60,7 +55,6 @@ async function askGemini(prompt, errorLogger) {
   try {
     const ai = new GoogleGenAI({ apiKey });
 
-error("Starting Gemini API request...");
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: prompt
@@ -68,17 +62,13 @@ error("Starting Gemini API request...");
 
     return response.text || "Gemini returned an empty response.";
   } catch (err) {
-    error("Gemini API error: " + (err.stack || String(err)));
+    errorLogger("Gemini API error: " + (err.stack || String(err)));
     throw new Error("Gemini request failed. Check function logs.");
   }
 }
 
 // SHOP WELCOME MESSAGE
-async function generateShopWelcomeMessage({
-  shopName,
-  fullName,
-  currency
-}) {
+async function generateShopWelcomeMessage({ shopName, fullName, currency }) {
   const fallback =
     `Welcome to ShopMaster, ${shopName}! Your shop is ready to go.`;
 
@@ -108,20 +98,18 @@ export default async ({ req, res, log, error }) => {
   let stage = "initializing";
 
   try {
-    const endpoint =
-      process.env.APPWRITE_FUNCTION_API_ENDPOINT ||
-      "https://fra.cloud.appwrite.io/v1";
     const projectId =
-      process.env.APPWRITE_FUNCTION_PROJECT_ID ||
-      "6b1af8c1001d3a774a33";
-    const apiKey = process.env.SHOPMASTER_API_KEY;
+      process.env.APPWRITE_FUNCTION_PROJECT_ID || "6b1af8c1001d3a774a33";
+
+    // Temporary key that Appwrite creates for each run
+    const apiKey = req.headers["x-appwrite-key"];
 
     if (!apiKey) {
-      throw new Error("SHOPMASTER_API_KEY is missing.");
+      throw new Error("Appwrite function key is missing.");
     }
 
     const client = new Client()
-      .setEndpoint(endpoint)
+      .setEndpoint(ENDPOINT)
       .setProject(projectId)
       .setKey(apiKey);
 
@@ -131,10 +119,7 @@ export default async ({ req, res, log, error }) => {
     const parsed = parseRequestBody(req);
 
     if (!parsed.ok) {
-      return res.json({
-        success: false,
-        message: parsed.message
-      }, 400);
+      return res.json({ success: false, message: parsed.message }, 400);
     }
 
     const body = parsed.data;
@@ -142,14 +127,7 @@ export default async ({ req, res, log, error }) => {
 
     const reply = (data, code = 200) => res.json(data, code);
 
-    log("ShopMaster operation: " + (operation || "none"));
-
-    if (!operation) {
-      return reply({
-        success: false,
-        message: "Missing operation."
-      }, 400);
-    }
+    log("ShopMaster operation: " + operation);
 
     // AUTHENTICATED MEMBER
     async function getMember() {
@@ -159,14 +137,10 @@ export default async ({ req, res, log, error }) => {
         throw new Error("Authentication required.");
       }
 
-      const result = await db.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.members,
-        [
-          Query.equal("userId", userId),
-          Query.limit(1)
-        ]
-      );
+      const result = await db.listDocuments(DATABASE_ID, COLLECTIONS.members, [
+        Query.equal("userId", userId),
+        Query.limit(1)
+      ]);
 
       if (!result.documents.length) {
         throw new Error("Member not found.");
@@ -183,15 +157,8 @@ export default async ({ req, res, log, error }) => {
 
     // ADMIN REGISTRATION
     if (operation === "registerAdmin") {
-      const {
-        shopName,
-        fullName,
-        username,
-        email,
-        phone,
-        gender,
-        password
-      } = body;
+      const { shopName, fullName, username, email, phone, gender, password } =
+        body;
 
       if (
         !shopName || !fullName || !username ||
@@ -205,29 +172,23 @@ export default async ({ req, res, log, error }) => {
       }
 
       const cleanEmail = email.trim().toLowerCase();
+      const cleanPhone = formatPhone(phone);
 
       stage = "checking username";
-      const existing = await db.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.members,
-        [
-          Query.equal("username", username.trim()),
-          Query.limit(1)
-        ]
-      );
+      const existing = await db.listDocuments(DATABASE_ID, COLLECTIONS.members, [
+        Query.equal("username", username.trim()),
+        Query.limit(1)
+      ]);
 
       if (existing.documents.length) {
-        return reply({
-          success: false,
-          message: "Username already taken."
-        }, 409);
+        return reply({ success: false, message: "Username already taken." }, 409);
       }
 
       stage = "creating Appwrite user";
       const user = await users.create(
         ID.unique(),
         cleanEmail,
-        phone.trim(),
+        cleanPhone,
         password,
         fullName.trim()
       );
@@ -241,7 +202,7 @@ export default async ({ req, res, log, error }) => {
           {
             ownerId: user.$id,
             shopName: shopName.trim(),
-            phone: phone.trim(),
+            phone: cleanPhone,
             email: cleanEmail,
             category: "General",
             address: "",
@@ -252,23 +213,18 @@ export default async ({ req, res, log, error }) => {
         );
 
         stage = "creating member document";
-        await db.createDocument(
-          DATABASE_ID,
-          COLLECTIONS.members,
-          ID.unique(),
-          {
-            userId: user.$id,
-            shopId: shop.$id,
-            fullName: fullName.trim(),
-            username: username.trim(),
-            email: cleanEmail,
-            phone: phone.trim(),
-            gender,
-            role: "admin",
-            status: "active",
-            permissions: JSON.stringify({ all: true })
-          }
-        );
+        await db.createDocument(DATABASE_ID, COLLECTIONS.members, ID.unique(), {
+          userId: user.$id,
+          shopId: shop.$id,
+          fullName: fullName.trim(),
+          username: username.trim(),
+          email: cleanEmail,
+          phone: cleanPhone,
+          gender,
+          role: "admin",
+          status: "active",
+          permissions: JSON.stringify({ all: true })
+        });
 
         stage = "generating welcome message";
         const welcomeMessage = await generateShopWelcomeMessage({
@@ -283,7 +239,6 @@ export default async ({ req, res, log, error }) => {
           shopId: shop.$id,
           welcomeMessage
         });
-
       } catch (err) {
         await users.delete(user.$id).catch(() => {});
         throw err;
@@ -292,15 +247,7 @@ export default async ({ req, res, log, error }) => {
 
     // EMPLOYEE REGISTRATION
     if (operation === "registerEmployee") {
-      const {
-        shopId,
-        fullName,
-        username,
-        email,
-        phone,
-        gender,
-        password
-      } = body;
+      const { shopId, fullName, username, email, phone, gender, password } = body;
 
       if (
         !shopId || !fullName || !username ||
@@ -313,6 +260,7 @@ export default async ({ req, res, log, error }) => {
         }, 400);
       }
 
+      stage = "checking shop";
       const shop = await db.getDocument(
         DATABASE_ID,
         COLLECTIONS.shops,
@@ -320,62 +268,50 @@ export default async ({ req, res, log, error }) => {
       );
 
       if (shop.status !== "active") {
-        return reply({
-          success: false,
-          message: "Shop is inactive."
-        }, 403);
+        return reply({ success: false, message: "Shop is inactive." }, 403);
       }
 
-      const existing = await db.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.members,
-        [
-          Query.equal("username", username.trim()),
-          Query.limit(1)
-        ]
-      );
+      stage = "checking username";
+      const existing = await db.listDocuments(DATABASE_ID, COLLECTIONS.members, [
+        Query.equal("username", username.trim()),
+        Query.limit(1)
+      ]);
 
       if (existing.documents.length) {
-        return reply({
-          success: false,
-          message: "Username already taken."
-        }, 409);
+        return reply({ success: false, message: "Username already taken." }, 409);
       }
 
       const cleanEmail = email.trim().toLowerCase();
+      const cleanPhone = formatPhone(phone);
 
+      stage = "creating Appwrite user";
       const user = await users.create(
         ID.unique(),
         cleanEmail,
-        phone.trim(),
+        cleanPhone,
         password,
         fullName.trim()
       );
 
       try {
-        await db.createDocument(
-          DATABASE_ID,
-          COLLECTIONS.members,
-          ID.unique(),
-          {
-            userId: user.$id,
-            shopId: shop.$id,
-            fullName: fullName.trim(),
-            username: username.trim(),
-            email: cleanEmail,
-            phone: phone.trim(),
-            gender,
-            role: "employee",
-            status: "pending",
-            permissions: JSON.stringify({})
-          }
-        );
+        stage = "creating member document";
+        await db.createDocument(DATABASE_ID, COLLECTIONS.members, ID.unique(), {
+          userId: user.$id,
+          shopId: shop.$id,
+          fullName: fullName.trim(),
+          username: username.trim(),
+          email: cleanEmail,
+          phone: cleanPhone,
+          gender,
+          role: "employee",
+          status: "pending",
+          permissions: JSON.stringify({})
+        });
 
         return reply({
           success: true,
           message: "Registration submitted for approval."
         });
-
       } catch (err) {
         await users.delete(user.$id).catch(() => {});
         throw err;
@@ -387,17 +323,10 @@ export default async ({ req, res, log, error }) => {
       const member = await getMember();
 
       if (body.role && member.role !== body.role) {
-        return reply({
-          success: false,
-          message: "Unauthorized role."
-        }, 403);
+        return reply({ success: false, message: "Unauthorized role." }, 403);
       }
 
-      return reply({
-        success: true,
-        member,
-        status: member.status
-      });
+      return reply({ success: true, member, status: member.status });
     }
 
     // GEMINI AI
@@ -406,10 +335,7 @@ export default async ({ req, res, log, error }) => {
       const prompt = body.prompt;
 
       if (!prompt || typeof prompt !== "string") {
-        return reply({
-          success: false,
-          message: "Please provide a prompt."
-        }, 400);
+        return reply({ success: false, message: "Please provide a prompt." }, 400);
       }
 
       const answer = await askGemini(
@@ -419,10 +345,7 @@ User request: ${prompt}`,
         error
       );
 
-      return reply({
-        success: true,
-        answer
-      });
+      return reply({ success: true, answer });
     }
 
     // CREATE PRODUCT
@@ -444,18 +367,15 @@ User request: ${prompt}`,
 
       if (
         !productName?.trim() || !unit ||
-        !Number.isFinite(qty) ||
         !Number.isInteger(qty) || qty < 0 ||
         !Number.isFinite(buying) ||
         !Number.isFinite(selling) ||
         buying < 0 || selling < 0
       ) {
-        return reply({
-          success: false,
-          message: "Invalid product details."
-        }, 400);
+        return reply({ success: false, message: "Invalid product details." }, 400);
       }
 
+      stage = "creating product";
       const product = await db.createDocument(
         DATABASE_ID,
         COLLECTIONS.products,
@@ -474,21 +394,17 @@ User request: ${prompt}`,
 
       const barcodes = [];
 
+      stage = "creating stock units";
       for (let i = 0; i < qty; i++) {
         const barcode = ID.unique();
 
-        await db.createDocument(
-          DATABASE_ID,
-          COLLECTIONS.stockUnits,
-          ID.unique(),
-          {
-            shopId: member.shopId,
-            productId: product.$id,
-            barcode,
-            status: "available",
-            createdBy: member.userId
-          }
-        );
+        await db.createDocument(DATABASE_ID, COLLECTIONS.stockUnits, ID.unique(), {
+          shopId: member.shopId,
+          productId: product.$id,
+          barcode,
+          status: "available",
+          createdBy: member.userId
+        });
 
         barcodes.push(barcode);
       }
@@ -515,20 +431,13 @@ User request: ${prompt}`,
     if (operation === "getProducts") {
       const member = await getMember();
 
-      const result = await db.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.products,
-        [
-          Query.equal("shopId", member.shopId),
-          Query.orderDesc("$createdAt"),
-          Query.limit(100)
-        ]
-      );
+      const result = await db.listDocuments(DATABASE_ID, COLLECTIONS.products, [
+        Query.equal("shopId", member.shopId),
+        Query.orderDesc("$createdAt"),
+        Query.limit(100)
+      ]);
 
-      return reply({
-        success: true,
-        products: result.documents
-      });
+      return reply({ success: true, products: result.documents });
     }
 
     // ADD MORE STOCK
@@ -539,10 +448,7 @@ User request: ${prompt}`,
       const qty = Number(quantity);
 
       if (!productId || !Number.isInteger(qty) || qty < 1) {
-        return reply({
-          success: false,
-          message: "Invalid stock quantity."
-        }, 400);
+        return reply({ success: false, message: "Invalid stock quantity." }, 400);
       }
 
       const product = await db.getDocument(
@@ -560,33 +466,24 @@ User request: ${prompt}`,
 
       const barcodes = [];
 
+      stage = "creating stock units";
       for (let i = 0; i < qty; i++) {
         const barcode = ID.unique();
 
-        await db.createDocument(
-          DATABASE_ID,
-          COLLECTIONS.stockUnits,
-          ID.unique(),
-          {
-            shopId: member.shopId,
-            productId,
-            barcode,
-            status: "available",
-            createdBy: member.userId
-          }
-        );
+        await db.createDocument(DATABASE_ID, COLLECTIONS.stockUnits, ID.unique(), {
+          shopId: member.shopId,
+          productId,
+          barcode,
+          status: "available",
+          createdBy: member.userId
+        });
 
         barcodes.push(barcode);
       }
 
-      await db.updateDocument(
-        DATABASE_ID,
-        COLLECTIONS.products,
-        productId,
-        {
-          quantity: Number(product.quantity || 0) + qty
-        }
-      );
+      await db.updateDocument(DATABASE_ID, COLLECTIONS.products, productId, {
+        quantity: Number(product.quantity || 0) + qty
+      });
 
       return reply({
         success: true,
@@ -609,12 +506,10 @@ User request: ${prompt}`,
         typeof sessionId !== "string" ||
         sessionId.length > 225
       ) {
-        return reply({
-          success: false,
-          message: "Invalid activity details."
-        }, 400);
+        return reply({ success: false, message: "Invalid activity details." }, 400);
       }
 
+      stage = "recording activity";
       const activity = await db.createDocument(
         DATABASE_ID,
         COLLECTIONS.employeeActivity,
@@ -630,17 +525,14 @@ User request: ${prompt}`,
         }
       );
 
-      const admins = await db.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.members,
-        [
-          Query.equal("shopId", member.shopId),
-          Query.equal("role", "admin"),
-          Query.equal("status", "active"),
-          Query.limit(100)
-        ]
-      );
+      const admins = await db.listDocuments(DATABASE_ID, COLLECTIONS.members, [
+        Query.equal("shopId", member.shopId),
+        Query.equal("role", "admin"),
+        Query.equal("status", "active"),
+        Query.limit(100)
+      ]);
 
+      stage = "notifying admins";
       for (const admin of admins.documents) {
         await db.createDocument(
           DATABASE_ID,
@@ -648,9 +540,7 @@ User request: ${prompt}`,
           ID.unique(),
           {
             shopId: member.shopId,
-            title: eventType === "login"
-              ? "Employee Login"
-              : "Employee Logout",
+            title: eventType === "login" ? "Employee Login" : "Employee Logout",
             message: `${member.fullName} has ${
               eventType === "login" ? "signed in." : "signed out."
             }`,
@@ -662,10 +552,7 @@ User request: ${prompt}`,
         );
       }
 
-      return reply({
-        success: true,
-        activityId: activity.$id
-      });
+      return reply({ success: true, activityId: activity.$id });
     }
 
     // UNKNOWN OPERATION
@@ -673,9 +560,9 @@ User request: ${prompt}`,
       success: false,
       message: "Unknown operation: " + operation
     }, 400);
-
   } catch (err) {
     const cause = err?.cause;
+
     error("ShopMaster backend error: " + JSON.stringify({
       operation,
       stage,
