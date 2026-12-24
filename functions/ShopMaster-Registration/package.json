@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
-    "node-appwrite": "^21.0.0"
+    "node-appwrite": "^29.0.0"
   }
 }
