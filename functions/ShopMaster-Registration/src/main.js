@@ -104,6 +104,9 @@ async function generateShopWelcomeMessage({
 
 // MAIN APPWRITE FUNCTION
 export default async ({ req, res, log, error }) => {
+  let operation = "unknown";
+  let stage = "initializing";
+
   try {
     const endpoint =
       process.env.APPWRITE_FUNCTION_API_ENDPOINT ||
@@ -135,7 +138,7 @@ export default async ({ req, res, log, error }) => {
     }
 
     const body = parsed.data;
-    const operation = body.operation;
+    operation = body.operation || "unknown";
 
     const reply = (data, code = 200) => res.json(data, code);
 
@@ -203,6 +206,7 @@ export default async ({ req, res, log, error }) => {
 
       const cleanEmail = email.trim().toLowerCase();
 
+      stage = "checking username";
       const existing = await db.listDocuments(
         DATABASE_ID,
         COLLECTIONS.members,
@@ -219,6 +223,7 @@ export default async ({ req, res, log, error }) => {
         }, 409);
       }
 
+      stage = "creating Appwrite user";
       const user = await users.create(
         ID.unique(),
         cleanEmail,
@@ -228,6 +233,7 @@ export default async ({ req, res, log, error }) => {
       );
 
       try {
+        stage = "creating shop document";
         const shop = await db.createDocument(
           DATABASE_ID,
           COLLECTIONS.shops,
@@ -245,6 +251,7 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
+        stage = "creating member document";
         await db.createDocument(
           DATABASE_ID,
           COLLECTIONS.members,
@@ -263,6 +270,7 @@ export default async ({ req, res, log, error }) => {
           }
         );
 
+        stage = "generating welcome message";
         const welcomeMessage = await generateShopWelcomeMessage({
           shopName: shopName.trim(),
           fullName: fullName.trim(),
@@ -667,10 +675,22 @@ User request: ${prompt}`,
     }, 400);
 
   } catch (err) {
-    error(
-      "ShopMaster backend error: " +
-      (err?.stack || err?.cause?.stack || String(err))
-    );
+    const cause = err?.cause;
+    error("ShopMaster backend error: " + JSON.stringify({
+      operation,
+      stage,
+      name: err?.name,
+      message: err?.message || String(err),
+      stack: err?.stack,
+      cause: cause && {
+        name: cause.name,
+        message: cause.message,
+        code: cause.code,
+        errno: cause.errno,
+        syscall: cause.syscall,
+        hostname: cause.hostname
+      }
+    }));
 
     return res.json({
       success: false,
