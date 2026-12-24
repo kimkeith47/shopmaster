@@ -383,10 +383,11 @@ User request: ${prompt}`,
         {
           shopId: member.shopId,
           productName: productName.trim(),
-          unit,
+          unitOfMeasurement: unit,
           description: description || "",
-          buyingPrice: buying,
+          purchasePrice: buying,
           sellingPrice: selling,
+          status: "active",
           quantity: 0,
           createdBy: member.userId
         }
@@ -437,7 +438,14 @@ User request: ${prompt}`,
         Query.limit(100)
       ]);
 
-      return reply({ success: true, products: result.documents });
+      // Keep the field names the app already uses
+      const products = result.documents.map((p) => ({
+        ...p,
+        unit: p.unitOfMeasurement,
+        buyingPrice: p.purchasePrice
+      }));
+
+      return reply({ success: true, products });
     }
 
     // ADD MORE STOCK
