@@ -20,7 +20,8 @@
     notifications: "6b1b14bf00085dd54e63",
     stockMovements: "6b1b16fd0008dc2e0030",
     invitations: "6b1b19cd001c5d350699",
-    expenses: "6b1b1b430000b47e6a96"
+    expenses: "6b1b1b430000b47e6a96",
+    chatMessages: "chatMessages"
   };
 
   if (!window.Appwrite) {

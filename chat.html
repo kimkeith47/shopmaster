@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Chat | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/chat.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container chat-page">
+  <section class="dashboard-welcome">
+    <div>
+      <p class="muted">YOUR SHOP TEAM</p>
+      <h2>Team Chat</h2>
+      <p class="muted">Stay connected with your team.</p>
+    </div>
+    <div class="welcome-icon" aria-hidden="true">☷</div>
+  </section>
+
+  <section class="card chat-card" aria-label="Team chat">
+    <div class="chat-room-tabs" id="chat-rooms" role="tablist"
+      aria-label="Chat rooms"></div>
+    <p class="chat-room-description muted" id="chat-room-description"></p>
+    <p class="chat-status muted" id="chat-status" role="status"
+      aria-live="polite">Loading messages…</p>
+
+    <div class="chat-messages" id="chat-messages" role="log"
+      aria-label="Messages" aria-live="polite" aria-relevant="additions"></div>
+
+    <form class="chat-compose" id="chat-form">
+      <label class="sr-only" for="chat-message">Write a message</label>
+      <textarea id="chat-message" name="message" rows="2" maxlength="2000"
+        placeholder="Write a message…" required></textarea>
+      <button class="btn btn-primary" id="chat-send" type="submit">Send</button>
+    </form>
+    <p class="chat-hint muted">Messages refresh automatically. Please keep
+      conversations respectful.</p>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="chat-navigation"></nav>
+</body>
+</html>

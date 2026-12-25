@@ -10,7 +10,8 @@ const COLLECTIONS = {
   employeeActivity: "6b1b056f002c3dc25316",
   notifications: "6b1b14bf00085dd54e63",
   products: "6b1b0a110011adcd213d",
-  stockUnits: "6b1b0c6f001305fcc245"
+  stockUnits: "6b1b0c6f001305fcc245",
+  chatMessages: "chatMessages"
 };
 
 // REQUEST BODY
@@ -327,6 +328,77 @@ export default async ({ req, res, log, error }) => {
       }
 
       return reply({ success: true, member, status: member.status });
+    }
+
+    // CHAT
+    if (
+      operation === "getChatMessages" ||
+      operation === "sendChatMessage"
+    ) {
+      const member = await getMember({ feature: "pro" });
+      const { room } = body;
+
+      if (!["shop", "employees"].includes(room)) {
+        return reply({
+          success: false,
+          message: "Invalid chat room."
+        }, 400);
+      }
+
+      if (room === "employees" && member.role !== "employee") {
+        return reply({
+          success: false,
+          message: "This chat is only available to employees."
+        }, 403);
+      }
+
+      if (operation === "getChatMessages") {
+        const result = await db.listDocuments(
+          DATABASE_ID,
+          COLLECTIONS.chatMessages,
+          [
+            Query.equal("shopId", member.shopId),
+            Query.equal("room", room),
+            Query.orderDesc("$createdAt"),
+            Query.limit(100)
+          ]
+        );
+
+        return reply({
+          success: true,
+          messages: result.documents
+        });
+      }
+
+      const message = typeof body.message === "string"
+        ? body.message.trim()
+        : "";
+
+      if (!message || message.length > 2000) {
+        return reply({
+          success: false,
+          message: "Messages must be between 1 and 2000 characters."
+        }, 400);
+      }
+
+      const saved = await db.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.chatMessages,
+        ID.unique(),
+        {
+          shopId: member.shopId,
+          room,
+          senderUserId: member.userId,
+          senderName: member.fullName,
+          senderRole: member.role,
+          message
+        }
+      );
+
+      return reply({
+        success: true,
+        message: saved
+      });
     }
 
     // GEMINI AI

@@ -5,6 +5,7 @@ FRONTEND FILES
 
 HTML:
 index.html
+chat.html
 admin-login.html
 signup.html
 employee-signup.html
@@ -32,6 +33,7 @@ js/auth.js
 js/app.js
 js/theme.js
 js/registration.js
+js/chat.js
 js/sales.js
 js/barcode.js
 js/inventory.js
@@ -57,6 +59,20 @@ Endpoint: https://fra.cloud.appwrite.io/v1
 Project: 6b1af8c1001d3a774a33
 Database: 6b1afb670019b078e161
 Function: 6b1f7f0100049ac52065
+
+CHAT SETUP
+----------
+Create a collection in the Appwrite database with ID `chatMessages`.
+Add required string attributes:
+- `shopId` (36 characters)
+- `room` (16 characters)
+- `senderUserId` (36 characters)
+- `senderName` (128 characters)
+- `senderRole` (16 characters)
+- `message` (2000 characters)
+
+Create a key index on `shopId` and `room`. Messages are read and written
+through the backend Function; do not grant clients direct collection access.
 
 IMPORTANT:
 Do not put the Appwrite API key in frontend JavaScript.
