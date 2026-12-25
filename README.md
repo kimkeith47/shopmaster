@@ -20,11 +20,14 @@ employee-profile.html
 reports.html
 notifications.html
 settings.html
+billing.html
+payment-callback.html
 forgot-password.html
 reset-password.html
 
 CSS:
 css/style.css
+css/plans.css
 
 JAVASCRIPT:
 js/appwrite.js
@@ -34,6 +37,9 @@ js/app.js
 js/theme.js
 js/registration.js
 js/chat.js
+js/billing.js
+js/payment-callback.js
+js/plan-selection.js
 js/sales.js
 js/barcode.js
 js/inventory.js
@@ -73,6 +79,11 @@ Add required string attributes:
 
 Create a key index on `shopId` and `room`. Messages are read and written
 through the backend Function; do not grant clients direct collection access.
+
+PLAN SETUP
+----------
+See `PLANS_SETUP.md` for the subscription fields required on the `shops`
+collection and the `FLW_SECRET_KEY` Function environment variable.
 
 IMPORTANT:
 Do not put the Appwrite API key in frontend JavaScript.

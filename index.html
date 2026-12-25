@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#f7f8fc">
   <title>ShopMaster | Smart Shop Management</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/plans.css">
   <link rel="manifest" href="manifest.json">
 </head>
 
@@ -37,6 +38,7 @@
       </p>
 
       <div class="hero-actions">
+        <a href="#plans" class="btn btn-primary">View Plans</a>
         <a href="admin-login.html" class="btn btn-primary">Admin Login</a>
         <a href="login.html" class="btn btn-secondary">Employee Login</a>
       </div>
@@ -66,6 +68,60 @@
       </p>
     </article>
 
+  </section>
+
+  <section class="pricing-section" id="plans">
+    <div class="pricing-heading">
+      <p class="gold">SIMPLE MONTHLY PLANS</p>
+      <h2>Start with 14 days free</h2>
+      <p class="muted">Choose a plan that fits your shop. No payment details
+        are needed to start your trial.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <article class="card pricing-card">
+        <h3>Starter</h3>
+        <p class="pricing-price">UGX 5,000<span>/month</span></p>
+        <ul class="pricing-features">
+          <li>Inventory management</li>
+          <li>Sales tracking</li>
+        </ul>
+        <a href="signup.html?plan=starter" class="btn btn-secondary">
+          Start 14-day free trial
+        </a>
+      </article>
+
+      <article class="card pricing-card">
+        <h3>Growth</h3>
+        <p class="pricing-price">UGX 10,000<span>/month</span></p>
+        <ul class="pricing-features">
+          <li>Everything in Starter</li>
+          <li>Employee accounts</li>
+          <li>Sales reports</li>
+        </ul>
+        <a href="signup.html?plan=growth" class="btn btn-secondary">
+          Start 14-day free trial
+        </a>
+      </article>
+
+      <article class="card pricing-card pricing-card-featured">
+        <p class="pricing-badge">ALL FEATURES</p>
+        <h3>Pro</h3>
+        <p class="pricing-price">UGX 20,000<span>/month</span></p>
+        <ul class="pricing-features">
+          <li>Everything in Growth</li>
+          <li>Team chat</li>
+          <li>AI tools and notifications</li>
+        </ul>
+        <a href="signup.html?plan=pro" class="btn btn-primary">
+          Start 14-day free trial
+        </a>
+      </article>
+    </div>
+    <p class="pricing-note muted">
+      After the free trial, choose and pay for a monthly plan using mobile
+      money or card. Renewals are manual.
+    </p>
   </section>
 
   <section class="landing-register" style="text-align:center">

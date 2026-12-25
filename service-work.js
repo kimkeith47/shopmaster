@@ -1,9 +1,13 @@
 
-const CACHE_NAME = "shopmaster-shell-v2";
+const CACHE_NAME = "shopmaster-shell-v4";
 
 const FILES = [
   "./",
   "./index.html",
+  "./chat.html",
+  "./signup.html",
+  "./billing.html",
+  "./payment-callback.html",
   "./dashboard.html",
   "./employee-dashboard.html",
   "./inventory.html",
@@ -11,6 +15,10 @@ const FILES = [
   "./css/style.css",
   "./js/appwrite.js",
   "./js/api.js",
+  "./js/chat.js",
+  "./js/billing.js",
+  "./js/payment-callback.js",
+  "./js/plan-selection.js",
   "./js/auth.js",
   "./js/app.js",
   "./js/theme.js",

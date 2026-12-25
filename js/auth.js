@@ -51,6 +51,21 @@
         throw new Error("Your account could not be verified.");
       }
 
+      if (result.subscription?.status === "expired") {
+        if (role === "admin") {
+          sessionStorage.setItem(
+            "shopmaster-member",
+            JSON.stringify(result.member)
+          );
+          location.href = "billing.html";
+          return;
+        }
+
+        throw new Error(
+          "Your shop's trial or subscription has ended. Please contact the shop administrator."
+        );
+      }
+
       sessionStorage.setItem(
         "shopmaster-member",
         JSON.stringify(result.member)

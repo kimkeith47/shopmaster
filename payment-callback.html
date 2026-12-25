@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirming Payment | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/payment-callback.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+<main class="page-container billing-page">
+  <section class="card billing-card">
+    <h2>Confirming your payment</h2>
+    <p id="payment-status" class="billing-status muted" role="status"
+      aria-live="polite">Checking payment securely with Flutterwave…</p>
+    <a id="payment-return" class="btn btn-primary" href="billing.html"
+      hidden>Return to billing</a>
+  </section>
+</main>
+</body>
+</html>

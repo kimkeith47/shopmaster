@@ -35,6 +35,13 @@
     }
 
     if (!result.success) {
+      if (
+        result.message?.includes("trial or subscription has ended") &&
+        window.ShopMasterApp?.member?.role === "admin" &&
+        !location.pathname.endsWith("/billing.html")
+      ) {
+        location.href = "billing.html";
+      }
       throw new Error(result.message || "Operation failed.");
     }
 
@@ -48,12 +55,8 @@
 
     logout: () => config.account.deleteSession("current"),
 
-    getCollection: (collection, queries = []) =>
-      config.databases.listDocuments(
-        config.DATABASE_ID,
-        config.COLLECTIONS[collection],
-        queries
-      ),
+    getCollection: collection =>
+      execute("getCollection", { collection }),
 
     createProduct: data => execute("createProduct", data),
 

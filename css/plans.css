@@ -1,0 +1,109 @@
+.pricing-section {
+  margin: 30px 0;
+}
+
+.pricing-heading {
+  max-width: 650px;
+  margin: 0 auto 22px;
+  text-align: center;
+}
+
+.pricing-heading h2 {
+  margin: 7px 0;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pricing-card {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  padding: 23px;
+}
+
+.pricing-card-featured {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-badge {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.pricing-price {
+  color: var(--text);
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 800;
+}
+
+.pricing-price span {
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pricing-features {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  padding-left: 20px;
+  color: var(--text);
+}
+
+.pricing-card .btn {
+  display: flex;
+  min-height: 47px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.pricing-note {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.billing-page {
+  max-width: 800px;
+}
+
+.billing-card {
+  margin-top: 20px;
+}
+
+.billing-status {
+  margin-bottom: 8px;
+}
+
+.billing-card .pricing-features {
+  margin: 14px 0 20px;
+}
+
+.billing-card .btn {
+  width: 100%;
+}
+
+.billing-payment-note {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pricing-card {
+    min-height: auto;
+  }
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plans & Billing | ShopMaster</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/plans.css">
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script src="js/appwrite.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/billing.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">SHOPMASTER</div>
+  <button class="btn btn-secondary" data-theme-toggle>☀</button>
+</header>
+
+<main class="page-container billing-page">
+  <section class="dashboard-welcome">
+    <div>
+      <p class="muted">SHOP SUBSCRIPTION</p>
+      <h2>Plans & Billing</h2>
+      <p class="muted">Review your plan or renew securely with Flutterwave.</p>
+    </div>
+    <div class="welcome-icon" aria-hidden="true">◇</div>
+  </section>
+
+  <section class="card billing-card">
+    <h3 class="card-title">Current subscription</h3>
+    <p id="billing-status" class="billing-status muted" role="status"
+      aria-live="polite">Loading billing details…</p>
+    <p id="billing-expiry" class="muted"></p>
+
+    <form id="billing-form">
+      <div class="form-group">
+        <label for="billing-plan">Choose a monthly plan</label>
+        <select class="input" id="billing-plan" required></select>
+      </div>
+      <ul class="pricing-features" id="billing-features"></ul>
+      <button class="btn btn-primary" id="billing-pay" type="submit" disabled>
+        Continue to secure payment
+      </button>
+    </form>
+
+    <p class="billing-payment-note muted">
+      14-day trial requires no payment details. When it ends, shop access
+      pauses until the owner completes a monthly renewal. Flutterwave checkout
+      offers supported card and Uganda mobile-money methods.
+    </p>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html">⌂<span>Home</span></a>
+  <a href="billing.html" class="active">◇<span>Billing</span></a>
+  <a href="settings.html">⚙<span>Settings</span></a>
+</nav>
+</body>
+</html>
